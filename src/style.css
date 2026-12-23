@@ -97,6 +97,21 @@ kbd { padding: 2px 4px; border: 1px solid #6b5b40; border-radius: 3px; font: 11p
   pointer-events: none;
 }
 
+.trainer-demo {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 9px 12px;
+  border: 1px solid #bd9144;
+  border-radius: 5px;
+  background: #d3a44e;
+  color: #17130c;
+  font: 700 12px Arial, sans-serif;
+  cursor: pointer;
+}
+.trainer-demo:disabled { opacity: 0.6; cursor: default; }
+.trainer-demo:focus-visible { outline: 2px solid #f2d28a; outline-offset: 3px; }
+
 .touch-stick, .touch-hint, .player-hud .touch-reset { display: none; }
 
 .has-touch .player-hud {

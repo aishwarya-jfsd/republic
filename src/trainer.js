@@ -16,6 +16,30 @@ export function createTrainer(scene, container) {
 
   let mixer = null;
   let pendingTime = 0;
+  let normalized = null;
+  let baseY = 0;
+  let demoRequested = false;
+  let demoWeight = 0;
+  let demoTime = 0;
+  let poseBones = [];
+  const savedRotations = [];
+  const worldAxis = new THREE.Vector3();
+  const parentRotation = new THREE.Quaternion();
+  const bend = new THREE.Quaternion();
+  const xAxis = new THREE.Vector3(1, 0, 0);
+  const demoButton = document.createElement('button');
+  demoButton.type = 'button';
+  demoButton.className = 'trainer-demo';
+  demoButton.textContent = 'Start squat demo';
+  demoButton.disabled = true;
+  demoButton.setAttribute('aria-pressed', 'false');
+  container.appendChild(demoButton);
+  demoButton.addEventListener('click', () => {
+    demoRequested = !demoRequested;
+    if (demoRequested) demoTime = 0;
+    demoButton.textContent = demoRequested ? 'Stop squat demo' : 'Start squat demo';
+    demoButton.setAttribute('aria-pressed', String(demoRequested));
+  });
   const frustum = new THREE.Frustum();
   const projection = new THREE.Matrix4();
   const sphere = new THREE.Sphere(new THREE.Vector3(position.x, 0.95, position.z), 1.3);
@@ -50,11 +74,26 @@ export function createTrainer(scene, container) {
     const bounds = new THREE.Box3().setFromObject(model, true);
     const height = bounds.max.y - bounds.min.y;
     const scale = 1.82 / height;
-    const normalized = new THREE.Group();
+    normalized = new THREE.Group();
     normalized.scale.setScalar(scale);
     normalized.position.y = -bounds.min.y * scale;
+    baseY = normalized.position.y;
     normalized.add(model);
     stand.add(normalized);
+    const names = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'spine_01'];
+    const bones = new Map();
+    model.traverse((object) => {
+      if (object.isBone) bones.set(object.name.toLowerCase(), object);
+    });
+    poseBones = names.map((name) => bones.get(name));
+    if (poseBones.every(Boolean)) {
+      for (const bone of poseBones) savedRotations.push(bone.quaternion.clone());
+      demoButton.disabled = false;
+    } else {
+      poseBones = [];
+      demoButton.textContent = 'Squat rig unavailable';
+      console.warn('Trainer rig is missing squat bones.');
+    }
 
     // A static contact disc avoids updating the room's shadow map each frame.
     const contact = new THREE.Mesh(
@@ -76,6 +115,8 @@ export function createTrainer(scene, container) {
     update(dt, camera) {
       if (!mixer) return false;
       pendingTime += dt;
+      demoTime += dt;
+      demoWeight = THREE.MathUtils.clamp(demoWeight + (demoRequested ? dt : -dt) * 3, 0, 1);
       camera.updateMatrixWorld();
       projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(projection);
@@ -83,8 +124,35 @@ export function createTrainer(scene, container) {
     },
     prepare() {
       if (!mixer || pendingTime === 0) return;
+      // Restore the animation pose before applying the next procedural bend.
+      poseBones.forEach((bone, i) => {
+        if (bone) bone.quaternion.copy(savedRotations[i]);
+      });
       mixer.update(pendingTime);
       pendingTime = 0;
+      if (!poseBones.length) return;
+      poseBones.forEach((bone, i) => savedRotations[i].copy(bone.quaternion));
+      if (demoWeight === 0) {
+        normalized.position.y = baseY;
+        normalized.position.z = 0;
+        return;
+      }
+      const amount = demoWeight * (1 - Math.cos(demoTime * Math.PI * 2 / 3.2)) / 2;
+      const thigh = THREE.MathUtils.degToRad(-65) * amount;
+      const calf = THREE.MathUtils.degToRad(105) * amount;
+      const foot = THREE.MathUtils.degToRad(-40) * amount;
+      const angles = [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount];
+      for (let i = 0; i < poseBones.length; i++) {
+        const bone = poseBones[i];
+        bone.parent.getWorldQuaternion(parentRotation).invert();
+        worldAxis.copy(xAxis).applyQuaternion(parentRotation).normalize();
+        bend.setFromAxisAngle(worldAxis, angles[i]);
+        bone.quaternion.premultiply(bend);
+        bone.updateWorldMatrix(false, true);
+      }
+      // Lower and shift the hips to keep the feet near the floor.
+      normalized.position.y = baseY - 0.45 * (1 - Math.cos(thigh)) - 0.43 * (1 - Math.cos(thigh + calf));
+      normalized.position.z = -0.45 * Math.sin(-thigh) + 0.43 * Math.sin(thigh + calf);
     }
   };
 }
