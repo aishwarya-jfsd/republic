@@ -62,7 +62,7 @@ function makePlaceholder() {
   return { player, arms, legs };
 }
 
-export function createPlayerController(scene, camera, canvas, container) {
+export function createPlayerController(scene, camera, canvas, container, colliders = []) {
   const { player, arms, legs } = makePlaceholder();
   scene.add(player);
   player.position.copy(SPAWN);
@@ -89,6 +89,18 @@ export function createPlayerController(scene, camera, canvas, container) {
   const motion = new THREE.Vector3();
   const focus = new THREE.Vector3();
   const offset = new THREE.Vector3();
+  const ray = new THREE.Ray();
+  const hit = new THREE.Vector3();
+  const cameraBoxes = colliders.map((box) => box.clone().expandByScalar(0.12));
+  const radius = 0.29;
+
+  function blocked(x, z) {
+    return colliders.some((box) => {
+      const nearestX = THREE.MathUtils.clamp(x, box.min.x, box.max.x);
+      const nearestZ = THREE.MathUtils.clamp(z, box.min.z, box.max.z);
+      return (x - nearestX) ** 2 + (z - nearestZ) ** 2 < radius ** 2;
+    });
+  }
 
   function updateLockLabel() {
     const locked = document.pointerLockElement === canvas;
@@ -161,6 +173,14 @@ export function createPlayerController(scene, camera, canvas, container) {
       if (offset[axis] > 0) fraction = Math.min(fraction, (limit - focus[axis]) / offset[axis]);
       if (offset[axis] < 0) fraction = Math.min(fraction, (-limit - focus[axis]) / offset[axis]);
     }
+    const boomLength = offset.length();
+    ray.origin.copy(focus);
+    ray.direction.copy(offset).normalize();
+    for (const box of cameraBoxes) {
+      if (ray.intersectBox(box, hit)) {
+        fraction = Math.min(fraction, Math.max(0.01, (focus.distanceTo(hit) - 0.18) / boomLength));
+      }
+    }
     camera.position.copy(focus).addScaledVector(offset, Math.max(0.01, fraction));
     camera.lookAt(focus.x, focus.y + 0.45, focus.z);
   }
@@ -177,8 +197,10 @@ export function createPlayerController(scene, camera, canvas, container) {
       const oldX = player.position.x;
       const oldZ = player.position.z;
       // Axis-separated collision allows sliding along walls.
-      player.position.x = THREE.MathUtils.clamp(oldX + motion.x, -ROOM.x, ROOM.x);
-      player.position.z = THREE.MathUtils.clamp(oldZ + motion.z, -ROOM.z, ROOM.z);
+      const nextX = THREE.MathUtils.clamp(oldX + motion.x, -ROOM.x, ROOM.x);
+      if (!blocked(nextX, oldZ)) player.position.x = nextX;
+      const nextZ = THREE.MathUtils.clamp(oldZ + motion.z, -ROOM.z, ROOM.z);
+      if (!blocked(player.position.x, nextZ)) player.position.z = nextZ;
       const traveled = Math.hypot(player.position.x - oldX, player.position.z - oldZ);
       if (traveled > 0) phase += traveled * 5;
       const targetYaw = Math.atan2(-motion.x, -motion.z);
