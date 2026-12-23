@@ -5,6 +5,7 @@ import { createStrengthZone } from './strength-zone.js';
 import { createCardioZone } from './cardio-zone.js';
 import { createFlexibilityZone } from './flexibility-zone.js';
 import { createReceptionZone } from './reception-zone.js';
+import { createPersonalTrainingZone } from './personal-training-zone.js';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
@@ -177,6 +178,7 @@ for (const x of [-6, 6]) {
   scene.add(light);
 }
 
+createPersonalTrainingZone(scene);
 const colliders = [
   ...createStrengthZone(scene),
   ...createCardioZone(scene),
