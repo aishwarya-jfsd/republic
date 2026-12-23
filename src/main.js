@@ -3,6 +3,7 @@ import './style.css';
 import { createPlayerController } from './player.js';
 import { createStrengthZone } from './strength-zone.js';
 import { createCardioZone } from './cardio-zone.js';
+import { createFlexibilityZone } from './flexibility-zone.js';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
@@ -114,7 +115,6 @@ box([0.13, 0.16, 16], [-8.73, 0.12, 0], brass);
 // Flush brass-colored floor markings.
 const inlay = new THREE.MeshStandardMaterial({ color: 0xa68043, roughness: 0.6, metalness: 0.3 });
 box([0.035, 0.006, 5.8], [-4.6, 0.004, 4.1], inlay);
-box([0.035, 0.006, 5.8], [4.6, 0.004, 4.1], inlay);
 
 // The mark is drawn at high resolution and placed on the rear panel.
 function makeBrandTexture() {
@@ -179,7 +179,11 @@ for (const x of [-6, 6]) {
   scene.add(light);
 }
 
-const colliders = [...createStrengthZone(scene), ...createCardioZone(scene)];
+const colliders = [
+  ...createStrengthZone(scene),
+  ...createCardioZone(scene),
+  ...createFlexibilityZone(scene)
+];
 const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders);
 let needsRender = true;
 
