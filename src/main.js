@@ -8,6 +8,7 @@ import { createReceptionZone } from './reception-zone.js';
 import { createPersonalTrainingZone } from './personal-training-zone.js';
 import { createTrainer } from './trainer.js';
 import { createPerformanceMonitor } from './performance.js';
+import { createPoseCoach } from './pose-coach.js';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
@@ -205,6 +206,7 @@ const colliders = [
 ];
 const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders);
 const performanceMonitor = createPerformanceMonitor(renderer, container, maxPixelRatio);
+createPoseCoach(container);
 let needsRender = true;
 
 function resize() {

@@ -1,13 +1,19 @@
 # REPUBLIC progress
 
-## Squat demonstration
-- Implemented a start/stop button and procedural trainer squat using the local rig.
-- Build verification is recorded in Git commits for each completed step.
-- Untested visually: squat form, foot placement, and transitions on the actual model.
+## Completed
+- Phase 1 studio, trainer, touch controls and adaptive rendering.
+- Squat demonstration with start/stop button and procedural rig posing. Build passed.
+- Opt-in webcam practice with MediaPipe Pose Landmarker Lite, squat counting and simple feedback. Build and counter unit tests passed.
+- MediaPipe runtime is copied from the installed package before development and production builds. The model is stored in `public/models/`.
+
+## Untested
+- Visual squat form and foot placement on the trainer.
+- Live webcam permission, pose detection and real-world rep accuracy.
+- Performance with webcam inference on Intel Iris Xe.
+- No medical assessment is provided.
 
 ## Next
-1. Webcam pose detection, squat counting and non-medical feedback. Requires approval to install MediaPipe and download its model.
-2. Workout timer and completion screen.
-3. README setup and asset licenses.
+1. Add a workout timer and completion screen.
+2. Write README setup and asset licenses.
 
-No backend or database is planned. No changes are pushed.
+No backend or database is included. Nothing is pushed.

@@ -112,6 +112,48 @@ kbd { padding: 2px 4px; border: 1px solid #6b5b40; border-radius: 3px; font: 11p
 .trainer-demo:disabled { opacity: 0.6; cursor: default; }
 .trainer-demo:focus-visible { outline: 2px solid #f2d28a; outline-offset: 3px; }
 
+.pose-panel {
+  position: absolute;
+  z-index: 3;
+  top: 48px;
+  right: max(12px, env(safe-area-inset-right));
+  width: min(290px, calc(100% - 24px));
+  color: #f2e6cf;
+  font-size: 13px;
+}
+.pose-panel button {
+  padding: 7px 10px;
+  border: 1px solid #bd9144;
+  border-radius: 5px;
+  background: #d3a44e;
+  color: #17130c;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pose-panel button:focus-visible { outline: 2px solid #f2d28a; outline-offset: 3px; }
+.pose-toggle { display: block; margin-left: auto; }
+.pose-content {
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid #a68043;
+  border-radius: 6px;
+  background: rgba(12, 12, 15, 0.96);
+}
+.pose-content h2 { margin: 0; color: #edc574; font-size: 16px; }
+.pose-content p { margin: 8px 0; line-height: 1.35; }
+.pose-content video {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  transform: scaleX(-1);
+  background: #17171b;
+}
+.pose-count { margin-top: 8px; color: #edc574; }
+.pose-count strong { font-size: 19px; }
+.pose-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pose-content small { color: #b7a789; }
+
 .touch-stick, .touch-hint, .player-hud .touch-reset { display: none; }
 
 .has-touch .player-hud {

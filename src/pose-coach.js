@@ -1,0 +1,139 @@
+import { createSquatCounter } from './squat-counter.js';
+
+export function createPoseCoach(container) {
+  const panel = document.createElement('section');
+  panel.className = 'pose-panel';
+  panel.innerHTML = `
+    <button type="button" class="pose-toggle" aria-expanded="false">Webcam practice</button>
+    <div class="pose-content" hidden>
+      <h2>Squat practice</h2>
+      <p>Camera frames stay in this browser. Stand sideways with your full body visible.</p>
+      <video autoplay playsinline muted></video>
+      <div class="pose-count">Reps <strong>0</strong></div>
+      <p class="pose-feedback" role="status">Camera is off.</p>
+      <div class="pose-actions">
+        <button type="button" class="pose-start">Enable webcam</button>
+        <button type="button" class="pose-reset">Reset count</button>
+      </div>
+      <small>Movement estimates only. Stop if you feel unwell. MediaPipe may send usage metrics to Google.</small>
+    </div>
+  `;
+  container.appendChild(panel);
+  const toggle = panel.querySelector('.pose-toggle');
+  const content = panel.querySelector('.pose-content');
+  const video = panel.querySelector('video');
+  const start = panel.querySelector('.pose-start');
+  const reset = panel.querySelector('.pose-reset');
+  const count = panel.querySelector('.pose-count strong');
+  const feedback = panel.querySelector('.pose-feedback');
+  const counter = createSquatCounter();
+  let stream = null;
+  let landmarker = null;
+  let running = false;
+  let generation = 0;
+  let frame = 0;
+  let lastVideoTime = -1;
+  let lastInference = 0;
+
+  function stop() {
+    generation++;
+    running = false;
+    cancelAnimationFrame(frame);
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+    video.srcObject = null;
+    landmarker?.close();
+    landmarker = null;
+    start.textContent = 'Enable webcam';
+    start.disabled = false;
+    feedback.textContent = 'Camera is off.';
+    counter.reset();
+    count.textContent = '0';
+    lastVideoTime = -1;
+    lastInference = 0;
+  }
+
+  function loop(now) {
+    if (!running || !landmarker) return;
+    if (video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastInference >= 100) {
+      lastVideoTime = video.currentTime;
+      lastInference = now;
+      try {
+        const result = landmarker.detectForVideo(video, now);
+        const state = counter.update(result.worldLandmarks[0], now);
+        count.textContent = String(state.reps);
+        if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
+      } catch (error) {
+        stop();
+        feedback.textContent = 'Pose detection failed. Please try again.';
+        console.warn(error);
+        return;
+      }
+    }
+    frame = requestAnimationFrame(loop);
+  }
+
+  async function enable() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      feedback.textContent = 'Webcam requires HTTPS or localhost and a supported browser.';
+      return;
+    }
+    const attempt = ++generation;
+    start.disabled = true;
+    feedback.textContent = 'Requesting camera permission…';
+    try {
+      const cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+        audio: false
+      });
+      if (attempt !== generation) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      stream = cameraStream;
+      video.srcObject = stream;
+      await video.play();
+      feedback.textContent = 'Loading pose detector…';
+      const { PoseLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
+      const base = import.meta.env.BASE_URL;
+      const files = await FilesetResolver.forVisionTasks(base + 'mediapipe/wasm');
+      const detector = await PoseLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: base + 'models/pose_landmarker_lite.task', delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        numPoses: 1
+      });
+      if (attempt !== generation) {
+        detector.close();
+        return;
+      }
+      landmarker = detector;
+      running = true;
+      start.disabled = false;
+      start.textContent = 'Stop webcam';
+      feedback.textContent = 'Stand in view to begin.';
+      frame = requestAnimationFrame(loop);
+    } catch (error) {
+      if (attempt !== generation) return;
+      stop();
+      feedback.textContent = error.name === 'NotAllowedError'
+        ? 'Camera permission was denied.'
+        : 'Could not start the camera or pose detector.';
+      console.warn(error);
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    content.hidden = !content.hidden;
+    toggle.setAttribute('aria-expanded', String(!content.hidden));
+    if (content.hidden) stop();
+  });
+  start.addEventListener('click', () => running ? stop() : enable());
+  reset.addEventListener('click', () => {
+    counter.reset();
+    count.textContent = '0';
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  window.addEventListener('pagehide', stop);
+}
