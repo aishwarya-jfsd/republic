@@ -1,6 +1,6 @@
 import { createSquatCounter } from './squat-counter.js';
 
-export function createPoseCoach(container) {
+export function createPoseCoach(container, onRep = () => {}) {
   const panel = document.createElement('section');
   panel.className = 'pose-panel';
   panel.innerHTML = `
@@ -34,6 +34,7 @@ export function createPoseCoach(container) {
   let frame = 0;
   let lastVideoTime = -1;
   let lastInference = 0;
+  let lastReps = 0;
 
   function stop() {
     generation++;
@@ -51,6 +52,7 @@ export function createPoseCoach(container) {
     count.textContent = '0';
     lastVideoTime = -1;
     lastInference = 0;
+    lastReps = 0;
   }
 
   function loop(now) {
@@ -61,6 +63,8 @@ export function createPoseCoach(container) {
       try {
         const result = landmarker.detectForVideo(video, now);
         const state = counter.update(result.worldLandmarks[0], now);
+        if (state.reps > lastReps) onRep(state.reps - lastReps);
+        lastReps = state.reps;
         count.textContent = String(state.reps);
         if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
       } catch (error) {
@@ -93,6 +97,7 @@ export function createPoseCoach(container) {
       stream = cameraStream;
       video.srcObject = stream;
       await video.play();
+      if (attempt !== generation) return;
       feedback.textContent = 'Loading pose detector…';
       const { PoseLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
       const base = import.meta.env.BASE_URL;
@@ -130,10 +135,12 @@ export function createPoseCoach(container) {
   start.addEventListener('click', () => running ? stop() : enable());
   reset.addEventListener('click', () => {
     counter.reset();
+    lastReps = 0;
     count.textContent = '0';
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
   window.addEventListener('pagehide', stop);
+  return { stop };
 }
