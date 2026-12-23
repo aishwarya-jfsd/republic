@@ -5,7 +5,8 @@
 - Squat demonstration with start/stop button and procedural rig posing.
 - Opt-in MediaPipe Pose Landmarker Lite webcam practice, squat counting and simple feedback.
 - Workout timer with pause, resume, finish, reset and completion summary. The summary counts reps recorded while the timer runs.
-- Builds passed for each completed step. Counter and clock unit tests passed.
+- README setup, controls, privacy and asset licenses.
+- Builds passed for each step. Counter and clock unit tests passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
@@ -15,6 +16,6 @@
 - No medical assessment is provided.
 
 ## Next
-- Write README setup and asset licenses.
+- Test the browser experience on the target devices and refine based on results.
 
 No backend or database is included. Nothing is pushed.

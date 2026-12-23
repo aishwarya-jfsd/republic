@@ -1,0 +1,45 @@
+# REPUBLIC Studio
+
+A browser-based 3D fitness studio built with Vite, Three.js and MediaPipe Pose Landmarker. It includes a trainer squat demonstration, optional webcam rep counting, and a workout timer. There is no backend or database.
+
+## Setup
+
+Use Node.js 20.19+ or 22.12+ as required by Vite.
+
+1. Install dependencies with `npm ci`.
+2. Obtain the local trainer asset as described below.
+3. Run `npm run dev` and open the local URL printed by Vite.
+4. Run `npm test` for the counter and timer tests.
+5. Run `npm run build` for a production build. Use `npm run preview` to serve that build.
+
+The dev and build commands copy the MediaPipe WebAssembly runtime from the installed package into `public/mediapipe/`. This generated directory is ignored by Git. The licensed pose model is included in `public/models/`.
+
+## Trainer asset
+
+The trainer GLB is deliberately kept out of Git. Download **Idle standing - Sam 3D Person, Animated** from [Innerscene](https://www.innerscene.com/tools/library/3d-parts/idle-standing-sam-3d-person-animated-1f9f1217), rename it to `trainer.glb`, and place it in `public/local-assets/`. The app uses its `Idle_Standing` clip and rig for the procedural squat demonstration. The source lists [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) under the [library terms](https://www.innerscene.com/tools/library/terms).
+
+Without this local file, the studio still opens and displays a trainer loading error.
+
+## Controls
+
+- **WASD** moves. Enable mouse look or right-drag to rotate the camera. **Esc** releases pointer lock. **R** resets position.
+- On touch devices, use the left stick to move and drag the scene to look.
+- Select **Start squat demo** to animate the trainer. Select **Stop squat demo** to return to idle.
+- Open **Webcam practice**, then select **Enable webcam**. Allow camera access and keep your hips, knees and ankles visible from the side. Select **Stop webcam** to release the camera.
+- Open **Workout timer** to choose a duration, start, pause, finish or reset. Reps detected while the timer runs appear in the completion summary.
+
+Camera access requires HTTPS or localhost. For mobile testing, Vite can be exposed with `npm run dev -- --host 0.0.0.0`, but webcam access on a phone also needs a secure HTTPS origin. Only expose the dev server on a trusted network.
+
+## Privacy and limitations
+
+Webcam frames are processed in the browser and are not recorded or uploaded by this app. MediaPipe may send API usage and performance metrics to Google as described in its [privacy notice](https://developers.google.com/edge/mediapipe/solutions/tasks#mediapipe_tasks_privacy_notice). The camera starts only after the user enables it and stops when practice closes or the page is hidden.
+
+Rep counts and feedback are estimates. The demonstration and feedback do not provide medical advice or assess injury risk. Live webcam accuracy, squat appearance and performance on Intel Iris Xe still need device testing.
+
+## Asset and dependency licenses
+
+- Three.js — [MIT](https://github.com/mrdoob/three.js/blob/dev/LICENSE).
+- Vite — [MIT](https://github.com/vitejs/vite/blob/main/LICENSE).
+- MediaPipe Tasks Vision — [Apache 2.0](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE). The package license and notice are in `third_party/mediapipe/`.
+- Pose Landmarker Lite — Apache 2.0, from the [official model distribution](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task). SHA-256 `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`.
+- Studio geometry, labels and procedural textures are created in the source. The local trainer's CC0 source is linked above.
