@@ -6,6 +6,7 @@ import { createCardioZone } from './cardio-zone.js';
 import { createFlexibilityZone } from './flexibility-zone.js';
 import { createReceptionZone } from './reception-zone.js';
 import { createPersonalTrainingZone } from './personal-training-zone.js';
+import { createTrainer } from './trainer.js';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
@@ -179,11 +180,13 @@ for (const x of [-6, 6]) {
 }
 
 createPersonalTrainingZone(scene);
+const trainer = createTrainer(scene, container);
 const colliders = [
   ...createStrengthZone(scene),
   ...createCardioZone(scene),
   ...createFlexibilityZone(scene),
-  ...createReceptionZone(scene)
+  ...createReceptionZone(scene),
+  trainer.collider
 ];
 const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders);
 let needsRender = true;
@@ -203,12 +206,16 @@ new ResizeObserver(resize).observe(container);
 resize();
 
 let previousTime;
+let lastRenderTime = -Infinity;
 renderer.setAnimationLoop((time) => {
   const dt = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, 0.05);
   previousTime = time;
   const changed = controller.update(dt);
-  if (changed || needsRender) {
+  const animated = trainer.update(dt);
+  // Limit idle animation redraws to 30 fps to reduce integrated GPU load.
+  if (changed || needsRender || (animated && time - lastRenderTime >= 1000 / 30)) {
     renderer.render(scene, camera);
+    lastRenderTime = time;
     needsRender = false;
   }
 });

@@ -69,3 +69,16 @@ kbd { padding: 2px 4px; border: 1px solid #6b5b40; border-radius: 3px; font: 11p
 
 .player-hud button:focus-visible { outline: 2px solid #f2d28a; outline-offset: 3px; }
 .hud-hint { margin-top: 5px; color: #b7a789; font-size: 11px; }
+
+.trainer-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border: 1px solid #a68043;
+  border-radius: 6px;
+  background: #101014;
+  color: #edc574;
+  font-size: 12px;
+}
