@@ -15,6 +15,10 @@ export function createTrainer(scene, container) {
   scene.add(stand);
 
   let mixer = null;
+  let pendingTime = 0;
+  const frustum = new THREE.Frustum();
+  const projection = new THREE.Matrix4();
+  const sphere = new THREE.Sphere(new THREE.Vector3(position.x, 0.95, position.z), 1.3);
   const status = document.createElement('div');
   status.className = 'trainer-status';
   status.setAttribute('role', 'status');
@@ -69,10 +73,18 @@ export function createTrainer(scene, container) {
 
   return {
     collider,
-    update(dt) {
+    update(dt, camera) {
       if (!mixer) return false;
-      mixer.update(dt);
-      return true;
+      pendingTime += dt;
+      camera.updateMatrixWorld();
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(projection);
+      return frustum.intersectsSphere(sphere);
+    },
+    prepare() {
+      if (!mixer || pendingTime === 0) return;
+      mixer.update(pendingTime);
+      pendingTime = 0;
     }
   };
 }

@@ -7,6 +7,7 @@ import { createFlexibilityZone } from './flexibility-zone.js';
 import { createReceptionZone } from './reception-zone.js';
 import { createPersonalTrainingZone } from './personal-training-zone.js';
 import { createTrainer } from './trainer.js';
+import { createPerformanceMonitor } from './performance.js';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
@@ -15,7 +16,8 @@ scene.background = new THREE.Color(0x17171b);
 const camera = new THREE.PerspectiveCamera(47, 1, 0.1, 80);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+const maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+renderer.setPixelRatio(maxPixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // The room is static, so its shadow map only needs to be drawn once.
@@ -26,13 +28,15 @@ renderer.toneMappingExposure = 1.4;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 container.appendChild(renderer.domElement);
 
+const roomBatches = new Map();
 function box(size, position, material, shadow = false) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
-  mesh.position.set(...position);
-  mesh.receiveShadow = true;
-  mesh.castShadow = shadow;
-  scene.add(mesh);
-  return mesh;
+  const key = material.uuid + ':' + shadow;
+  if (!roomBatches.has(key)) roomBatches.set(key, { material, shadow, transforms: [] });
+  const transform = new THREE.Object3D();
+  transform.position.set(...position);
+  transform.scale.set(...size);
+  transform.updateMatrix();
+  roomBatches.get(key).transforms.push(transform.matrix.clone());
 }
 
 const wall = new THREE.MeshStandardMaterial({ color: 0x17181c, roughness: 0.78 });
@@ -115,6 +119,17 @@ box([0.12, 0.045, 16], [-8.65, 6.56, 0], lightStrip);
 box([18, 0.16, 0.13], [0, 0.12, -7.73], brass);
 box([0.13, 0.16, 16], [-8.73, 0.12, 0], brass);
 
+// Batch the static wall panels and trim by material.
+const roomBoxGeometry = new THREE.BoxGeometry(1, 1, 1);
+for (const { material, shadow, transforms } of roomBatches.values()) {
+  const batch = new THREE.InstancedMesh(roomBoxGeometry, material, transforms.length);
+  transforms.forEach((matrix, i) => batch.setMatrixAt(i, matrix));
+  batch.receiveShadow = true;
+  batch.castShadow = shadow;
+  scene.add(batch);
+}
+roomBatches.clear();
+
 
 // The mark is drawn at high resolution and placed on the rear panel.
 function makeBrandTexture() {
@@ -189,6 +204,7 @@ const colliders = [
   trainer.collider
 ];
 const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders);
+const performanceMonitor = createPerformanceMonitor(renderer, container, maxPixelRatio);
 let needsRender = true;
 
 function resize() {
@@ -206,16 +222,28 @@ new ResizeObserver(resize).observe(container);
 resize();
 
 let previousTime;
-let lastRenderTime = -Infinity;
+let nextRenderTime = 0;
+let previousTarget = 0;
+let pending = true;
 renderer.setAnimationLoop((time) => {
   const dt = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, 0.05);
   previousTime = time;
   const changed = controller.update(dt);
-  const animated = trainer.update(dt);
-  // Limit idle animation redraws to 30 fps to reduce integrated GPU load.
-  if (changed || needsRender || (animated && time - lastRenderTime >= 1000 / 30)) {
+  const animated = trainer.update(dt, camera);
+  pending ||= changed || needsRender;
+  // Cap movement at 60 fps and the visible idle animation at 30 fps.
+  const target = pending ? 60 : animated ? 30 : 0;
+  if (target !== previousTarget) nextRenderTime = time;
+  let rendered = false;
+  if (target && (needsRender || time >= nextRenderTime - 0.5)) {
+    trainer.prepare();
     renderer.render(scene, camera);
-    lastRenderTime = time;
+    rendered = true;
+    pending = false;
     needsRender = false;
+    const interval = 1000 / target;
+    nextRenderTime = Math.max(nextRenderTime + interval, time + interval * 0.5);
   }
+  previousTarget = target;
+  if (performanceMonitor.record(time, rendered, target)) needsRender = true;
 });
