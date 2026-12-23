@@ -117,15 +117,19 @@ kbd { padding: 2px 4px; border: 1px solid #6b5b40; border-radius: 3px; font: 11p
 .pose-privacy input { accent-color: #d3a44e; }
 .pose-count {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.8);
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 9px;
+  border: 1px solid rgba(211, 164, 78, 0.55);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.84);
   color: #edc574;
   pointer-events: none;
 }
-.pose-count strong { font-size: 19px; }
+.pose-count span { font: 700 10px Arial, sans-serif; letter-spacing: 0.12em; }
+.pose-count strong { font: 700 32px/1 monospace; text-shadow: 0 0 10px rgba(211, 164, 78, 0.55); }
 .pose-actions, .workout-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .pose-content small { color: #b7a789; }
 .workout-content label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }

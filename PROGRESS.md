@@ -11,6 +11,7 @@
 - Shared-count tests, the full unit suite and the build passed.
 - Squat tracking now accepts one visible hip, knee and ankle and names missing joints in feedback. Tests cover either leg and out-of-frame joints.
 - Webcam practice defaults to a black skeleton preview. Video is shown only after opting in, and stopping the camera restores privacy mode. The app does not save or upload frames.
+- The skeleton preview uses gold lines, glowing joints, a subtle grid and a larger rep counter. Face landmarks remain hidden.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.

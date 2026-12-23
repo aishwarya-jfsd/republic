@@ -12,7 +12,7 @@ export function createPoseCoach(container, reps) {
       <div class="pose-preview">
         <canvas class="pose-skeleton" width="320" height="240" aria-label="Detected skeleton"></canvas>
         <video autoplay playsinline muted hidden></video>
-        <div class="pose-count">Reps <strong>0</strong></div>
+        <div class="pose-count"><span>REPS</span><strong>0</strong></div>
       </div>
       <label class="pose-privacy"><input type="checkbox" autocomplete="off"> Show camera video</label>
       <p class="pose-feedback" role="status">Camera is off.</p>

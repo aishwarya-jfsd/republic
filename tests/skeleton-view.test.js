@@ -14,22 +14,30 @@ test('only draws visible body connections without face landmarks', () => {
   assert.deepEqual(skeletonSegments(undefined), []);
 });
 
-test('preview paints black and mirrored lines without drawing video', () => {
+test('preview paints a dark grid, gold lines and glowing joints without video', () => {
   const calls = [];
   const ctx = {
-    fillRect: (...args) => calls.push(['fill', ...args]),
+    fillRect(...args) { calls.push(['background', this.fillStyle, ...args]); },
+    save: () => {},
+    restore: () => {},
     beginPath: () => {},
     moveTo: (...args) => calls.push(['move', ...args]),
     lineTo: (...args) => calls.push(['line', ...args]),
-    stroke: () => {}
+    arc: (...args) => calls.push(['joint', ...args]),
+    fill: () => {},
+    stroke() { calls.push(['stroke', this.strokeStyle, this.shadowBlur]); }
   };
   const canvas = { width: 320, height: 240, getContext: () => ctx };
   const view = createSkeletonView(canvas);
   const points = [];
   points[23] = { x: 0.25, y: 0.4 };
   points[25] = { x: 0.25, y: 0.6 };
+  points[0] = { x: 0.5, y: 0.1 };
   view.draw(points, 640, 480);
-  assert.equal(ctx.fillStyle, '#000');
+  assert.ok(calls.some((call) => call[0] === 'background' && call[1] === '#050505'));
+  assert.ok(calls.some((call) => call[0] === 'stroke' && call[1] === 'rgba(211, 164, 78, 0.12)'));
+  assert.ok(calls.some((call) => call[0] === 'stroke' && call[1] === '#edc574'));
+  assert.equal(calls.filter((call) => call[0] === 'joint').length, 2);
   assert.ok(calls.some((call) => call[0] === 'move' && call[1] === 240 && call[2] === 96));
   assert.ok(calls.some((call) => call[0] === 'line' && call[1] === 240 && call[2] === 144));
   view.clear();

@@ -20,8 +20,22 @@ export function skeletonSegments(landmarks) {
 export function createSkeletonView(canvas) {
   const ctx = canvas.getContext('2d');
   function clear() {
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#050505';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(211, 164, 78, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= canvas.width; x += 20) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, canvas.height);
+    }
+    for (let y = 0; y <= canvas.height; y += 20) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(canvas.width, y + 0.5);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
   clear();
   return {
@@ -32,16 +46,37 @@ export function createSkeletonView(canvas) {
         if (canvas.height !== height) canvas.height = height;
       }
       clear();
-      ctx.strokeStyle = '#edc574';
-      ctx.lineWidth = 3;
+      const segments = skeletonSegments(landmarks);
+      if (!segments.length) return;
+      ctx.save();
       ctx.lineCap = 'round';
       ctx.beginPath();
-      for (const [a, b] of skeletonSegments(landmarks)) {
+      const joints = new Set();
+      for (const [a, b] of segments) {
         // Mirror the preview to match the optional selfie video.
         ctx.moveTo((1 - a.x) * canvas.width, a.y * canvas.height);
         ctx.lineTo((1 - b.x) * canvas.width, b.y * canvas.height);
+        joints.add(a);
+        joints.add(b);
       }
+      ctx.strokeStyle = 'rgba(211, 164, 78, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.shadowColor = '#d3a44e';
+      ctx.shadowBlur = 12;
       ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#edc574';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffe3a0';
+      ctx.shadowColor = '#ffc45f';
+      ctx.shadowBlur = 10;
+      for (const joint of joints) {
+        ctx.beginPath();
+        ctx.arc((1 - joint.x) * canvas.width, joint.y * canvas.height, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
   };
 }
