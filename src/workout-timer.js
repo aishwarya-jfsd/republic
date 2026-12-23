@@ -1,13 +1,12 @@
 import { createWorkoutClock, formatTime } from './workout-clock.js';
 
-export function createWorkoutTimer(container, onComplete = () => {}) {
+export function createWorkoutTimer(container, reps, onComplete = () => {}) {
   const clock = createWorkoutClock();
   const panel = document.createElement('section');
-  panel.className = 'workout-panel';
+  panel.className = 'workout-panel tool-card';
   panel.innerHTML = `
     <button type="button" class="workout-toggle" aria-expanded="false">Workout timer</button>
     <div class="workout-content" hidden>
-      <h2>Workout timer</h2>
       <label>Duration
         <select>
           <option value="60">1 minute</option>
@@ -21,9 +20,14 @@ export function createWorkoutTimer(container, onComplete = () => {}) {
       <div class="workout-actions">
         <button type="button" class="workout-start">Start</button>
         <button type="button" class="workout-finish">Finish</button>
-        <button type="button" class="workout-reset">Reset</button>
+        <button type="button" class="workout-reset">Reset timer</button>
       </div>
     </div>
+    <section class="workout-completion" hidden aria-label="Workout summary">
+      <h2>Workout complete</h2>
+      <p class="completion-summary" role="status"></p>
+      <button type="button" class="summary-close">Close summary</button>
+    </section>
   `;
   container.appendChild(panel);
   const toggle = panel.querySelector('.workout-toggle');
@@ -34,23 +38,22 @@ export function createWorkoutTimer(container, onComplete = () => {}) {
   const start = panel.querySelector('.workout-start');
   const finish = panel.querySelector('.workout-finish');
   const reset = panel.querySelector('.workout-reset');
-
-  const completion = document.createElement('dialog');
-  completion.className = 'workout-completion';
-  completion.innerHTML = `
-    <h2>Workout complete</h2>
-    <p class="completion-summary"></p>
-    <button type="button">Close summary</button>
-  `;
-  container.appendChild(completion);
-  const summary = completion.querySelector('.completion-summary');
-  completion.querySelector('button').addEventListener('click', () => completion.close());
+  const completion = panel.querySelector('.workout-completion');
+  const summary = panel.querySelector('.completion-summary');
   let announced = false;
   let interval = 0;
 
+  function updateSummary() {
+    const state = clock.snapshot(performance.now());
+    if (state.state === 'complete') {
+      summary.textContent = 'Time ' + formatTime(state.elapsed) + ' · Squat reps ' + reps.count;
+    }
+  }
+  reps.subscribe(updateSummary);
+
   function refresh() {
     const state = clock.tick(performance.now());
-    time.textContent = formatTime(state.remaining);
+    time.textContent = formatTime(state.state === 'ready' ? Number(duration.value) : state.remaining);
     progress.value = state.elapsed / state.duration;
     start.textContent = state.state === 'running' ? 'Pause' : state.state === 'paused' ? 'Resume' : 'Start';
     finish.disabled = state.state === 'ready' || state.state === 'complete';
@@ -59,10 +62,13 @@ export function createWorkoutTimer(container, onComplete = () => {}) {
 
     if (state.state === 'complete' && !announced) {
       announced = true;
-      onComplete();
       if (document.pointerLockElement) document.exitPointerLock();
-      summary.textContent = 'Time ' + formatTime(state.elapsed) + ' · Squat reps ' + state.reps;
-      if (!completion.open) completion.showModal();
+      onComplete();
+      updateSummary();
+      completion.hidden = false;
+      content.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      completion.scrollIntoView({ block: 'nearest' });
     }
     if (state.state !== 'running' && interval) {
       clearInterval(interval);
@@ -86,6 +92,7 @@ export function createWorkoutTimer(container, onComplete = () => {}) {
       refresh();
     } else {
       announced = false;
+      completion.hidden = true;
       clock.start(Number(duration.value), performance.now());
       schedule();
     }
@@ -97,19 +104,18 @@ export function createWorkoutTimer(container, onComplete = () => {}) {
   reset.addEventListener('click', () => {
     clock.reset();
     announced = false;
+    completion.hidden = true;
     refresh();
-    time.textContent = formatTime(Number(duration.value));
   });
   duration.addEventListener('change', () => {
     const state = clock.snapshot(performance.now());
     if (state.state === 'ready' || state.state === 'complete') {
       clock.reset();
       announced = false;
+      completion.hidden = true;
       refresh();
-      time.textContent = formatTime(Number(duration.value));
     }
   });
+  panel.querySelector('.summary-close').addEventListener('click', () => { completion.hidden = true; });
   refresh();
-
-  return { addReps: clock.addReps };
 }

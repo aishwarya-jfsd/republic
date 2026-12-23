@@ -26,7 +26,8 @@ Without this local file, the studio still opens and displays a trainer loading e
 - On touch devices, use the left stick to move and drag the scene to look.
 - Select **Start squat demo** to animate the trainer. Select **Stop squat demo** to return to idle.
 - Open **Webcam practice**, then select **Enable webcam**. Allow camera access and keep your hips, knees and ankles visible from the side. Select **Stop webcam** to release the camera.
-- Open **Workout timer** to choose a duration, start, pause, finish or reset. Reps detected while the timer runs appear in the completion summary.
+- Open **Workout timer** to choose a duration, start, pause, finish or reset the timer. The summary and webcam panel share the total squat count. Use **Reset count** in Webcam practice to clear it.
+- Desktop controls sit beside the scene. On smaller screens they appear in a scrollable panel below it.
 
 Camera access requires HTTPS or localhost. For mobile testing, Vite can be exposed with `npm run dev -- --host 0.0.0.0`, but webcam access on a phone also needs a secure HTTPS origin. Only expose the dev server on a trusted network.
 

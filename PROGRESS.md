@@ -7,11 +7,14 @@
 - Workout timer with pause, resume, finish, reset and completion summary. The summary counts reps recorded while the timer runs.
 - README setup, controls, privacy and asset licenses.
 - Builds passed for each step. Counter and clock unit tests passed.
+- Moved controls and summaries outside the 3D viewport and shared the rep count between webcam and summary. Stopping the camera preserves the count until Reset count.
+- Shared-count tests, the full unit suite and the build passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
 - Live webcam permission, pose detection and real-world rep accuracy.
 - Timer and completion screen in a browser.
+- Responsive layout and count persistence on actual desktop and mobile devices.
 - Performance with webcam inference on Intel Iris Xe.
 - No medical assessment is provided.
 

@@ -5,14 +5,12 @@ import { createWorkoutClock, formatTime } from '../src/workout-clock.js';
 test('timer pauses, resumes and completes at its duration', () => {
   const clock = createWorkoutClock();
   clock.start(60, 1000);
-  clock.addReps(2);
   clock.pause(11000);
   assert.equal(clock.snapshot(30000).remaining, 50);
   clock.start(60, 30000);
   const state = clock.tick(80000);
   assert.equal(state.state, 'complete');
   assert.equal(state.remaining, 0);
-  assert.equal(state.reps, 2);
 });
 
 test('manual finish and reset', () => {

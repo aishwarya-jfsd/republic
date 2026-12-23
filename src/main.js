@@ -10,8 +10,15 @@ import { createTrainer } from './trainer.js';
 import { createPerformanceMonitor } from './performance.js';
 import { createPoseCoach } from './pose-coach.js';
 import { createWorkoutTimer } from './workout-timer.js';
+import { createRepSession } from './rep-session.js';
 
 const container = document.querySelector('#scene');
+const viewport = document.createElement('div');
+viewport.className = 'studio-viewport';
+const tools = document.createElement('aside');
+tools.className = 'studio-tools';
+tools.setAttribute('aria-label', 'Studio controls');
+container.append(viewport, tools);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x17171b);
 
@@ -28,7 +35,7 @@ renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.4;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-container.appendChild(renderer.domElement);
+viewport.appendChild(renderer.domElement);
 
 const roomBatches = new Map();
 function box(size, position, material, shadow = false) {
@@ -197,7 +204,7 @@ for (const x of [-6, 6]) {
 }
 
 createPersonalTrainingZone(scene);
-const trainer = createTrainer(scene, container);
+const trainer = createTrainer(scene, tools);
 const colliders = [
   ...createStrengthZone(scene),
   ...createCardioZone(scene),
@@ -205,16 +212,17 @@ const colliders = [
   ...createReceptionZone(scene),
   trainer.collider
 ];
-const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders);
-const performanceMonitor = createPerformanceMonitor(renderer, container, maxPixelRatio);
+const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders, viewport, tools);
+const performanceMonitor = createPerformanceMonitor(renderer, tools, maxPixelRatio);
+const reps = createRepSession();
 let poseCoach;
-const workout = createWorkoutTimer(container, () => poseCoach?.stop());
-poseCoach = createPoseCoach(container, workout.addReps);
+createWorkoutTimer(tools, reps, () => poseCoach?.stop());
+poseCoach = createPoseCoach(tools, reps);
 let needsRender = true;
 
 function resize() {
-  const width = Math.max(container.clientWidth, 1);
-  const height = Math.max(container.clientHeight, 1);
+  const width = Math.max(viewport.clientWidth, 1);
+  const height = Math.max(viewport.clientHeight, 1);
   camera.aspect = width / height;
   // Keep the brand wall visible on narrow screens.
   camera.fov = camera.aspect < 1 ? 65 : 47;
@@ -223,7 +231,7 @@ function resize() {
   needsRender = true;
 }
 window.addEventListener('resize', resize);
-new ResizeObserver(resize).observe(container);
+new ResizeObserver(resize).observe(viewport);
 resize();
 
 let previousTime;

@@ -62,7 +62,7 @@ function makePlaceholder() {
   return { player, arms, legs };
 }
 
-export function createPlayerController(scene, camera, canvas, container, colliders = []) {
+export function createPlayerController(scene, camera, canvas, container, colliders = [], viewport = container, tools = container) {
   const { player, arms, legs } = makePlaceholder();
   scene.add(player);
   player.position.copy(SPAWN);
@@ -77,7 +77,7 @@ export function createPlayerController(scene, camera, canvas, container, collide
     <div class="touch-hint">Left stick to move · Drag view to look</div>
     <button class="touch-reset" type="button">Reset position</button>
   `;
-  container.appendChild(hud);
+  tools.appendChild(hud);
   const button = hud.querySelector('button');
   const hint = hud.querySelector('.hud-hint');
   const keys = new Set();
@@ -100,7 +100,7 @@ export function createPlayerController(scene, camera, canvas, container, collide
   stick.setAttribute('role', 'group');
   stick.setAttribute('aria-label', 'Movement joystick');
   stick.innerHTML = '<div class="touch-knob"></div>';
-  container.appendChild(stick);
+  viewport.appendChild(stick);
   const knob = stick.querySelector('.touch-knob');
   const touchMove = new THREE.Vector2();
   let stickPointer = null;

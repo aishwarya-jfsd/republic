@@ -1,6 +1,6 @@
 import { createSquatCounter } from './squat-counter.js';
 
-export function createPoseCoach(container, onRep = () => {}) {
+export function createPoseCoach(container, reps) {
   const panel = document.createElement('section');
   panel.className = 'pose-panel';
   panel.innerHTML = `
@@ -49,7 +49,6 @@ export function createPoseCoach(container, onRep = () => {}) {
     start.disabled = false;
     feedback.textContent = 'Camera is off.';
     counter.reset();
-    count.textContent = '0';
     lastVideoTime = -1;
     lastInference = 0;
     lastReps = 0;
@@ -63,9 +62,8 @@ export function createPoseCoach(container, onRep = () => {}) {
       try {
         const result = landmarker.detectForVideo(video, now);
         const state = counter.update(result.worldLandmarks[0], now);
-        if (state.reps > lastReps) onRep(state.reps - lastReps);
+        if (state.reps > lastReps) reps.add(state.reps - lastReps);
         lastReps = state.reps;
-        count.textContent = String(state.reps);
         if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
       } catch (error) {
         stop();
@@ -134,9 +132,14 @@ export function createPoseCoach(container, onRep = () => {}) {
   });
   start.addEventListener('click', () => running ? stop() : enable());
   reset.addEventListener('click', () => {
-    counter.reset();
-    lastReps = 0;
-    count.textContent = '0';
+    reps.reset();
+  });
+  reps.subscribe((value, reset) => {
+    count.textContent = String(value);
+    if (reset) {
+      counter.reset();
+      lastReps = 0;
+    }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
