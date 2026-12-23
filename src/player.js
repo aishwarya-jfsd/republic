@@ -74,6 +74,8 @@ export function createPlayerController(scene, camera, canvas, container, collide
     <div class="hud-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move <span>·</span> Mouse look</div>
     <button type="button">Enable mouse look</button>
     <div class="hud-hint">R reset · Esc release mouse</div>
+    <div class="touch-hint">Left stick to move · Drag view to look</div>
+    <button class="touch-reset" type="button">Reset position</button>
   `;
   container.appendChild(hud);
   const button = hud.querySelector('button');
@@ -93,6 +95,85 @@ export function createPlayerController(scene, camera, canvas, container, collide
   const hit = new THREE.Vector3();
   const cameraBoxes = colliders.map((box) => box.clone().expandByScalar(0.12));
   const radius = 0.29;
+  const stick = document.createElement('div');
+  stick.className = 'touch-stick';
+  stick.setAttribute('role', 'group');
+  stick.setAttribute('aria-label', 'Movement joystick');
+  stick.innerHTML = '<div class="touch-knob"></div>';
+  container.appendChild(stick);
+  const knob = stick.querySelector('.touch-knob');
+  const touchMove = new THREE.Vector2();
+  let stickPointer = null;
+  let lookPointer = null;
+  let lookX = 0;
+  let lookY = 0;
+  let lastTouch = -Infinity;
+
+  const enableTouch = () => container.classList.add('has-touch');
+  if (window.matchMedia('(pointer: coarse)').matches) enableTouch();
+
+  function resetPosition() {
+    player.position.copy(SPAWN);
+    player.rotation.y = 0;
+    yaw = 0;
+    pitch = 0.34;
+    dirty = true;
+  }
+  hud.querySelector('.touch-reset').addEventListener('click', resetPosition);
+
+  function moveStick(event) {
+    const rect = stick.getBoundingClientRect();
+    const x = event.clientX - (rect.left + rect.width / 2);
+    const y = event.clientY - (rect.top + rect.height / 2);
+    const limit = rect.width * 0.32;
+    const length = Math.hypot(x, y);
+    const factor = length > limit ? limit / length : 1;
+    touchMove.set(x * factor / limit, y * factor / limit);
+    knob.style.transform = 'translate(' + (touchMove.x * limit) + 'px,' + (touchMove.y * limit) + 'px)';
+  }
+  function releaseStick() {
+    stickPointer = null;
+    touchMove.set(0, 0);
+    knob.style.transform = '';
+    dirty = true;
+  }
+  stick.addEventListener('pointerdown', (event) => {
+    if (stickPointer !== null) return;
+    event.preventDefault();
+    enableTouch();
+    stickPointer = event.pointerId;
+    stick.setPointerCapture(event.pointerId);
+    moveStick(event);
+  });
+  stick.addEventListener('pointermove', (event) => {
+    if (event.pointerId === stickPointer) moveStick(event);
+  });
+  stick.addEventListener('lostpointercapture', (event) => {
+    if (event.pointerId === stickPointer) releaseStick();
+  });
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch') return;
+    event.preventDefault();
+    enableTouch();
+    lastTouch = performance.now();
+    if (lookPointer !== null) return;
+    lookPointer = event.pointerId;
+    lookX = event.clientX;
+    lookY = event.clientY;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== lookPointer) return;
+    yaw -= (event.clientX - lookX) * 0.006;
+    pitch = THREE.MathUtils.clamp(pitch + (event.clientY - lookY) * 0.006, -0.12, 1.05);
+    lookX = event.clientX;
+    lookY = event.clientY;
+    dirty = true;
+  });
+  canvas.addEventListener('lostpointercapture', (event) => {
+    if (event.pointerId === lookPointer) lookPointer = null;
+  });
 
   function blocked(x, z) {
     return colliders.some((box) => {
@@ -122,7 +203,10 @@ export function createPlayerController(scene, camera, canvas, container, collide
   }
 
   button.addEventListener('click', lockMouse);
-  canvas.addEventListener('click', lockMouse);
+  canvas.addEventListener('click', (event) => {
+    if (event.pointerType === 'touch' || performance.now() - lastTouch < 800) return;
+    lockMouse();
+  });
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button === 2) dragging = true;
   });
@@ -145,16 +229,15 @@ export function createPlayerController(scene, camera, canvas, container, collide
       keys.add(event.code);
     }
     if (event.code === 'KeyR' && !event.repeat) {
-      player.position.copy(SPAWN);
-      yaw = 0;
-      pitch = 0.34;
-      dirty = true;
+      resetPosition();
     }
   });
   window.addEventListener('keyup', (event) => keys.delete(event.code));
   window.addEventListener('blur', () => {
     keys.clear();
     dragging = false;
+    releaseStick();
+    lookPointer = null;
   });
 
   function updateCamera() {
@@ -188,12 +271,13 @@ export function createPlayerController(scene, camera, canvas, container, collide
   function update(dt) {
     forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
     right.set(Math.cos(yaw), 0, -Math.sin(yaw));
-    const f = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
-    const r = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
+    const f = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) - touchMove.y;
+    const r = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + touchMove.x;
     motion.copy(forward).multiplyScalar(f).addScaledVector(right, r);
     const moving = motion.lengthSq() > 0;
     if (moving) {
-      motion.normalize().multiplyScalar(3.1 * dt);
+      if (motion.lengthSq() > 1) motion.normalize();
+      motion.multiplyScalar(3.1 * dt);
       const oldX = player.position.x;
       const oldZ = player.position.z;
       // Axis-separated collision allows sliding along walls.
