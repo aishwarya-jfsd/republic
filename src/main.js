@@ -3,61 +3,184 @@ import './style.css';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x09090b);
-const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
-camera.position.set(10, 7, 15);
-camera.lookAt(0, 1.6, 0);
+scene.background = new THREE.Color(0x17171b);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const camera = new THREE.PerspectiveCamera(47, 1, 0.1, 80);
+camera.position.set(9, 5.8, 15);
+camera.lookAt(0, 2.1, -1.5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// The room is static, so its shadow map only needs to be drawn once.
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMappingExposure = 1.4;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 container.appendChild(renderer.domElement);
 
-function box(size, position, material) {
+function box(size, position, material, shadow = false) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
   mesh.position.set(...position);
-  mesh.castShadow = true;
   mesh.receiveShadow = true;
+  mesh.castShadow = shadow;
   scene.add(mesh);
   return mesh;
 }
 
-const floor = new THREE.MeshStandardMaterial({ color: 0x242429, roughness: 0.34, metalness: 0.35 });
-const wall = new THREE.MeshStandardMaterial({ color: 0x101014, roughness: 0.8 });
-const gold = new THREE.MeshStandardMaterial({ color: 0xb88738, metalness: 0.8, roughness: 0.25 });
-const glow = new THREE.MeshStandardMaterial({ color: 0xffc76b, emissive: 0xffa52e, emissiveIntensity: 3 });
+const wall = new THREE.MeshStandardMaterial({ color: 0x17181c, roughness: 0.78 });
+const panel = new THREE.MeshStandardMaterial({ color: 0x232429, roughness: 0.66, metalness: 0.15 });
+const recess = new THREE.MeshStandardMaterial({ color: 0x101115, roughness: 0.8 });
+const brass = new THREE.MeshStandardMaterial({ color: 0xd3a44e, metalness: 0.55, roughness: 0.28 });
+const lightStrip = new THREE.MeshStandardMaterial({
+  color: 0xffdb89, emissive: 0xffb545, emissiveIntensity: 2.5
+});
 
-box([18, 0.2, 16], [0, -0.1, 0], floor);
-box([18, 7, 0.25], [0, 3.5, -8], wall);
-box([0.25, 7, 16], [-9, 3.5, 0], wall);
+// A seamless, lightly flecked rubber tile, generated once at startup.
+function makeRubberTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const pixels = ctx.createImageData(256, 256);
+  let seed = 7219;
+  function random() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      const i = (y * 256 + x) * 4;
+      const grain = random();
+      let value = 48 + Math.floor(random() * 13);
+      if (grain > 0.975) value += 22;
+      if (grain < 0.035) value -= 15;
+      // Fine recessed joints between the 1.5 m tiles.
+      if (x < 2 || y < 2) value = 24;
+      pixels.data[i] = value;
+      pixels.data[i + 1] = value + 1;
+      pixels.data[i + 2] = value + 3;
+      pixels.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(12, 16 / 1.5);
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  return texture;
+}
 
-// Thin gold fixtures line the rear wall.
-for (const x of [-6, -3, 0, 3, 6]) {
-  box([0.18, 4.8, 0.13], [x, 3.3, -7.8], gold);
-  box([0.055, 4.55, 0.04], [x, 3.3, -7.71], glow);
-  const light = new THREE.PointLight(0xffb44d, 32, 7, 2);
-  light.position.set(x, 2.8, -7.1);
+const floorMaterial = new THREE.MeshStandardMaterial({
+  map: makeRubberTexture(), roughness: 0.86, metalness: 0.04
+});
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 16), floorMaterial);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+box([18, 7, 0.25], [0, 3.5, -8], wall, true);
+box([0.25, 7, 16], [-9, 3.5, 0], wall, true);
+
+// Inset panels and restrained brass trim frame the brand wall.
+box([9.8, 4.7, 0.12], [0, 3.65, -7.8], recess);
+box([9.55, 4.45, 0.08], [0, 3.65, -7.7], panel);
+for (const x of [-8, -7.35, -6.7, -6.05, -5.4, 5.4, 6.05, 6.7, 7.35, 8]) {
+  box([0.48, 5.7, 0.14], [x, 3.4, -7.77], panel);
+}
+for (const x of [-8.45, -5.05, 5.05, 8.45]) {
+  box([0.09, 5.9, 0.13], [x, 3.4, -7.67], brass);
+  box([0.035, 5.6, 0.045], [x, 3.4, -7.58], lightStrip);
+}
+for (let z = -6.8; z < 7.5; z += 0.65) {
+  box([0.12, 5.9, 0.46], [-8.78, 3.4, z], panel);
+}
+box([18, 0.12, 0.16], [0, 6.65, -7.72], brass);
+box([18, 0.045, 0.12], [0, 6.56, -7.65], lightStrip);
+box([0.16, 0.12, 16], [-8.72, 6.65, 0], brass);
+box([0.12, 0.045, 16], [-8.65, 6.56, 0], lightStrip);
+box([18, 0.16, 0.13], [0, 0.12, -7.73], brass);
+box([0.13, 0.16, 16], [-8.73, 0.12, 0], brass);
+
+// Flush brass-colored floor markings.
+const inlay = new THREE.MeshStandardMaterial({ color: 0xa68043, roughness: 0.6, metalness: 0.3 });
+for (const x of [-4.6, 4.6]) {
+  box([0.035, 0.006, 13.8], [x, 0.004, 0], inlay);
+}
+
+// The mark is drawn at high resolution and placed on the rear panel.
+function makeBrandTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1536;
+  canvas.height = 640;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#edc574';
+  ctx.beginPath();
+  ctx.moveTo(670, 60);
+  ctx.lineTo(835, 60);
+  ctx.lineTo(885, 110);
+  ctx.lineTo(831, 163);
+  ctx.lineTo(878, 220);
+  ctx.lineTo(807, 220);
+  ctx.lineTo(750, 151);
+  ctx.lineTo(724, 151);
+  ctx.lineTo(724, 220);
+  ctx.lineTo(660, 220);
+  ctx.lineTo(660, 85);
+  ctx.closePath();
+  ctx.moveTo(724, 103);
+  ctx.lineTo(724, 125);
+  ctx.lineTo(807, 125);
+  ctx.lineTo(824, 109);
+  ctx.lineTo(818, 103);
+  ctx.closePath();
+  ctx.fill('evenodd');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 210px Arial, Helvetica, sans-serif';
+  ctx.fillText('REPUBLIC', 768, 350);
+  ctx.fillStyle = '#f2dfb5';
+  ctx.font = '400 64px Arial, Helvetica, sans-serif';
+  ctx.fillText('The Next Era of Fitness.', 768, 500);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  return texture;
+}
+const brand = new THREE.Mesh(
+  new THREE.PlaneGeometry(8.3, 8.3 * 640 / 1536),
+  new THREE.MeshBasicMaterial({ map: makeBrandTexture(), transparent: true, depthWrite: false })
+);
+brand.position.set(0, 3.75, -7.64);
+scene.add(brand);
+
+scene.add(new THREE.HemisphereLight(0xfff1d8, 0xc3c9df, 1.9));
+const key = new THREE.DirectionalLight(0xffe4b1, 2.5);
+key.position.set(3, 10, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = key.shadow.camera.bottom = -15;
+key.shadow.camera.right = key.shadow.camera.top = 15;
+key.shadow.camera.far = 40;
+key.shadow.bias = -0.0003;
+key.shadow.normalBias = 0.03;
+scene.add(key);
+for (const x of [-6, 6]) {
+  const light = new THREE.PointLight(0xffbd58, 65, 10, 2);
+  light.position.set(x, 3.5, -6.7);
   scene.add(light);
 }
 
-const key = new THREE.SpotLight(0xffc77a, 180, 32, Math.PI / 4, 0.65, 2);
-key.position.set(1, 9, 2);
-key.target.position.set(0, 0, -2);
-key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
-scene.add(key, key.target);
-scene.add(new THREE.AmbientLight(0xb5bfd5, 0.35));
-
 function resize() {
-  const width = container.clientWidth;
-  const height = container.clientHeight;
+  const width = Math.max(container.clientWidth, 1);
+  const height = Math.max(container.clientHeight, 1);
   camera.aspect = width / height;
+  // Keep the brand wall visible on narrow screens.
+  camera.fov = camera.aspect < 1 ? 65 : 47;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
+  renderer.render(scene, camera);
 }
 window.addEventListener('resize', resize);
 resize();
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
