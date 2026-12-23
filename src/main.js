@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import './style.css';
+import { createPlayerController } from './player.js';
 
 const container = document.querySelector('#scene');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x17171b);
 
 const camera = new THREE.PerspectiveCamera(47, 1, 0.1, 80);
-camera.position.set(9, 5.8, 15);
-camera.lookAt(0, 2.1, -1.5);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -82,6 +81,13 @@ floor.receiveShadow = true;
 scene.add(floor);
 box([18, 7, 0.25], [0, 3.5, -8], wall, true);
 box([0.25, 7, 16], [-9, 3.5, 0], wall, true);
+// Complete the room for views facing away from the brand wall.
+box([18, 7, 0.25], [0, 3.5, 8], wall);
+box([0.25, 7, 16], [9, 3.5, 0], wall);
+box([18, 0.045, 0.12], [0, 6.56, 7.82], lightStrip);
+box([0.12, 0.045, 16], [8.82, 6.56, 0], lightStrip);
+box([18, 0.16, 0.13], [0, 0.12, 7.82], brass);
+box([0.13, 0.16, 16], [8.82, 0.12, 0], brass);
 
 // Inset panels and restrained brass trim frame the brand wall.
 box([9.8, 4.7, 0.12], [0, 3.65, -7.8], recess);
@@ -172,6 +178,9 @@ for (const x of [-6, 6]) {
   scene.add(light);
 }
 
+const controller = createPlayerController(scene, camera, renderer.domElement, container);
+let needsRender = true;
+
 function resize() {
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
@@ -180,7 +189,18 @@ function resize() {
   camera.fov = camera.aspect < 1 ? 65 : 47;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
-  renderer.render(scene, camera);
+  needsRender = true;
 }
 window.addEventListener('resize', resize);
 resize();
+
+let previousTime;
+renderer.setAnimationLoop((time) => {
+  const dt = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, 0.05);
+  previousTime = time;
+  const changed = controller.update(dt);
+  if (changed || needsRender) {
+    renderer.render(scene, camera);
+    needsRender = false;
+  }
+});
