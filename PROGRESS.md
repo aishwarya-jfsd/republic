@@ -9,6 +9,7 @@
 - Builds passed for each step. Counter and clock unit tests passed.
 - Moved controls and summaries outside the 3D viewport and shared the rep count between webcam and summary. Stopping the camera preserves the count until Reset count.
 - Shared-count tests, the full unit suite and the build passed.
+- Squat tracking now accepts one visible hip, knee and ankle and names missing joints in feedback. Tests cover either leg and out-of-frame joints.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.

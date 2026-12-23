@@ -25,7 +25,7 @@ Without this local file, the studio still opens and displays a trainer loading e
 - **WASD** moves. Enable mouse look or right-drag to rotate the camera. **Esc** releases pointer lock. **R** resets position.
 - On touch devices, use the left stick to move and drag the scene to look.
 - Select **Start squat demo** to animate the trainer. Select **Stop squat demo** to return to idle.
-- Open **Webcam practice**, then select **Enable webcam**. Allow camera access and keep your hips, knees and ankles visible from the side. Select **Stop webcam** to release the camera.
+- Open **Webcam practice**, then select **Enable webcam**. Allow camera access and keep the hip, knee and ankle of one leg visible from the side. The counter does not check head visibility. Select **Stop webcam** to release the camera.
 - Open **Workout timer** to choose a duration, start, pause, finish or reset the timer. The summary and webcam panel share the total squat count. Use **Reset count** in Webcam practice to clear it.
 - Desktop controls sit beside the scene. On smaller screens they appear in a scrollable panel below it.
 
@@ -36,6 +36,8 @@ Camera access requires HTTPS or localhost. For mobile testing, Vite can be expos
 Webcam frames are processed in the browser and are not recorded or uploaded by this app. MediaPipe may send API usage and performance metrics to Google as described in its [privacy notice](https://developers.google.com/edge/mediapipe/solutions/tasks#mediapipe_tasks_privacy_notice). The camera starts only after the user enables it and stops when practice closes or the page is hidden.
 
 Rep counts and feedback are estimates. The demonstration and feedback do not provide medical advice or assess injury risk. Live webcam accuracy, squat appearance and performance on Intel Iris Xe still need device testing.
+
+The counter checks one leg's hip, knee and ankle. MediaPipe itself may need more of the person visible to acquire a pose, particularly when starting with a cropped view.
 
 ## Asset and dependency licenses
 

@@ -1,4 +1,13 @@
 const SIDES = [[23, 25, 27], [24, 26, 28]];
+const SIDE_NAMES = ['left', 'right'];
+const PART_NAMES = ['hip', 'knee', 'ankle'];
+
+function describeMissing(side, missing) {
+  const parts = missing.length === 3
+    ? 'hip, knee and ankle'
+    : missing.length === 2 ? missing.join(' and ') : missing[0];
+  return (side === 0 ? 'Left ' : 'Right ') + parts + ' not visible. Keep one leg in view.';
+}
 
 export function kneeAngle(hip, knee, ankle) {
   const a = [hip.x - knee.x, hip.y - knee.y, hip.z - knee.z];
@@ -16,12 +25,14 @@ export function createSquatCounter() {
   let lastSeen = 0;
   let bottomSince = null;
   let started = 0;
+  let activeSide = null;
 
   function resetTracking() {
     phase = 'waiting';
     angle = null;
     bottomSince = null;
     started = 0;
+    activeSide = null;
   }
 
   return {
@@ -30,20 +41,43 @@ export function createSquatCounter() {
       lastSeen = 0;
       resetTracking();
     },
-    update(points, now) {
-      const candidates = SIDES.map((indices) => {
+    update(points, now, imagePoints = points) {
+      const legs = SIDES.map((indices, side) => {
         const joints = indices.map((i) => points?.[i]);
-        if (joints.some((joint) => !joint)) return null;
-        const confidence = Math.min(...joints.map((joint) => joint.visibility ?? 1));
-        return confidence >= 0.6 ? { confidence, angle: kneeAngle(...joints) } : null;
-      }).filter((side) => side && side.angle !== null);
+        const missing = [];
+        const scores = indices.map((index, part) => {
+          const joint = joints[part];
+          const image = imagePoints?.[index];
+          const score = image?.visibility ?? joint?.visibility ?? 1;
+          const validWorld = joint && [joint.x, joint.y, joint.z].every(Number.isFinite);
+          const inFrame = image && Number.isFinite(image.x) && Number.isFinite(image.y)
+            && (imagePoints === points || (image.x >= 0 && image.x <= 1 && image.y >= 0 && image.y <= 1));
+          if (!validWorld || !inFrame || !Number.isFinite(score) || score < 0.5) {
+            missing.push(PART_NAMES[part]);
+            return 0;
+          }
+          return score;
+        });
+        const angle = missing.length ? null : kneeAngle(...joints);
+        return { side, missing, confidence: Math.min(...scores), angle };
+      });
+      const candidates = legs.filter((leg) => !leg.missing.length && leg.angle !== null);
       if (!candidates.length) {
         if (now - lastSeen > 500) resetTracking();
-        return { reps, phase, feedback: 'Step back so your hips, knees and ankles are visible.' };
+        const closest = legs.reduce((a, b) => a.missing.length <= b.missing.length ? a : b);
+        const feedback = legs.every((leg) => leg.missing.length === 3)
+          ? 'Hip, knee and ankle not visible. Keep one leg in view.'
+          : closest.missing.length
+          ? describeMissing(closest.side, closest.missing)
+          : 'Hip, knee and ankle positions are unclear. Reposition one leg in view.';
+        return { reps, phase, feedback };
       }
-      const best = candidates.reduce((a, b) => a.confidence >= b.confidence ? a : b);
+      let best = candidates.reduce((a, b) => a.confidence >= b.confidence ? a : b);
+      const previous = candidates.find((leg) => leg.side === activeSide);
+      if (previous && previous.confidence + 0.15 >= best.confidence) best = previous;
       const elapsed = Math.max(0, now - lastSeen);
-      if (elapsed > 500) resetTracking();
+      if (elapsed > 500 || (activeSide !== null && activeSide !== best.side)) resetTracking();
+      activeSide = best.side;
       lastSeen = now;
       const blend = angle === null ? 1 : 1 - Math.exp(-elapsed / 90);
       angle = angle === null ? best.angle : angle + (best.angle - angle) * blend;
@@ -74,11 +108,11 @@ export function createSquatCounter() {
       const feedback = {
         waiting: 'Stand tall to begin.',
         standing: 'Ready. Bend and return to standing.',
-        descending: 'Move slowly and keep your feet visible.',
+        descending: 'Move slowly and keep this leg visible.',
         bottom: 'Return to standing when ready.',
         rising: 'Finish standing tall.'
       }[phase];
-      return { reps, phase, feedback, angle: Math.round(angle) };
+      return { reps, phase, feedback, angle: Math.round(angle), side: SIDE_NAMES[best.side] };
     }
   };
 }

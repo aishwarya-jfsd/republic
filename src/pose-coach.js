@@ -7,7 +7,7 @@ export function createPoseCoach(container, reps) {
     <button type="button" class="pose-toggle" aria-expanded="false">Webcam practice</button>
     <div class="pose-content" hidden>
       <h2>Squat practice</h2>
-      <p>Camera frames stay in this browser. Stand sideways with your full body visible.</p>
+      <p>Camera frames stay in this browser. Stand sideways with one hip, knee and ankle visible. Only those joints are checked.</p>
       <video autoplay playsinline muted></video>
       <div class="pose-count">Reps <strong>0</strong></div>
       <p class="pose-feedback" role="status">Camera is off.</p>
@@ -61,7 +61,7 @@ export function createPoseCoach(container, reps) {
       lastInference = now;
       try {
         const result = landmarker.detectForVideo(video, now);
-        const state = counter.update(result.worldLandmarks[0], now);
+        const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
         if (state.reps > lastReps) reps.add(state.reps - lastReps);
         lastReps = state.reps;
         if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
