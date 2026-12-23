@@ -33,6 +33,8 @@ Camera access requires HTTPS or localhost. For mobile testing, Vite can be expos
 
 ## Privacy and limitations
 
+Webcam practice defaults to a black preview with detected skeleton lines and the rep count. Enable **Show camera video** to view the local video temporarily. Stopping the camera restores the skeleton-only default.
+
 Webcam frames are processed in the browser and are not recorded or uploaded by this app. MediaPipe may send API usage and performance metrics to Google as described in its [privacy notice](https://developers.google.com/edge/mediapipe/solutions/tasks#mediapipe_tasks_privacy_notice). The camera starts only after the user enables it and stops when practice closes or the page is hidden.
 
 Rep counts and feedback are estimates. The demonstration and feedback do not provide medical advice or assess injury risk. Live webcam accuracy, squat appearance and performance on Intel Iris Xe still need device testing.

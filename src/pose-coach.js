@@ -1,4 +1,5 @@
 import { createSquatCounter } from './squat-counter.js';
+import { createSkeletonView } from './skeleton-view.js';
 
 export function createPoseCoach(container, reps) {
   const panel = document.createElement('section');
@@ -8,8 +9,12 @@ export function createPoseCoach(container, reps) {
     <div class="pose-content" hidden>
       <h2>Squat practice</h2>
       <p>Camera frames stay in this browser. Stand sideways with one hip, knee and ankle visible. Only those joints are checked.</p>
-      <video autoplay playsinline muted></video>
-      <div class="pose-count">Reps <strong>0</strong></div>
+      <div class="pose-preview">
+        <canvas class="pose-skeleton" width="320" height="240" aria-label="Detected skeleton"></canvas>
+        <video autoplay playsinline muted hidden></video>
+        <div class="pose-count">Reps <strong>0</strong></div>
+      </div>
+      <label class="pose-privacy"><input type="checkbox" autocomplete="off"> Show camera video</label>
       <p class="pose-feedback" role="status">Camera is off.</p>
       <div class="pose-actions">
         <button type="button" class="pose-start">Enable webcam</button>
@@ -22,6 +27,17 @@ export function createPoseCoach(container, reps) {
   const toggle = panel.querySelector('.pose-toggle');
   const content = panel.querySelector('.pose-content');
   const video = panel.querySelector('video');
+  const skeleton = panel.querySelector('.pose-skeleton');
+  const view = createSkeletonView(skeleton);
+  const showVideo = panel.querySelector('.pose-privacy input');
+  showVideo.checked = false;
+  function updatePreviewMode() {
+    video.hidden = !showVideo.checked;
+    skeleton.hidden = showVideo.checked;
+    if (!showVideo.checked) view.clear();
+  }
+  updatePreviewMode();
+  showVideo.addEventListener('change', updatePreviewMode);
   const start = panel.querySelector('.pose-start');
   const reset = panel.querySelector('.pose-reset');
   const count = panel.querySelector('.pose-count strong');
@@ -43,6 +59,8 @@ export function createPoseCoach(container, reps) {
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     video.srcObject = null;
+    showVideo.checked = false;
+    updatePreviewMode();
     landmarker?.close();
     landmarker = null;
     start.textContent = 'Enable webcam';
@@ -61,6 +79,7 @@ export function createPoseCoach(container, reps) {
       lastInference = now;
       try {
         const result = landmarker.detectForVideo(video, now);
+        if (!showVideo.checked) view.draw(result.landmarks[0], video.videoWidth, video.videoHeight);
         const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
         if (state.reps > lastReps) reps.add(state.reps - lastReps);
         lastReps = state.reps;
