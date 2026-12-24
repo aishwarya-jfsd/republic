@@ -13,6 +13,7 @@ export function createPoseCoach(container, reps, trainer) {
           <option value="squat">Squats</option>
           <option value="bicepCurls">Bicep curls</option>
           <option value="shoulderPress">Shoulder press</option>
+          <option value="jumpingJacks">Jumping jacks</option>
         </select>
       </label>
       <p class="exercise-camera"></p>

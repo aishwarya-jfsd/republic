@@ -29,13 +29,17 @@ const DEFINITIONS = {
     return: 95,
     minimumMs: 450,
     position: 'Front view. Keep one hip, shoulder, elbow and wrist visible.'
+  },
+  jumpingJacks: {
+    position: 'Front view. Keep both wrists, shoulders and ankles in frame.'
   }
 };
 
 export const EXERCISE_INFO = {
   squat: { label: 'Squats', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
   bicepCurls: { label: 'Bicep curls', camera: 'Front view. Keep one shoulder, elbow and wrist visible.', demoOnly: false },
-  shoulderPress: { label: 'Shoulder press', camera: 'Front view. Keep one hip, shoulder, elbow and wrist visible.', demoOnly: false }
+  shoulderPress: { label: 'Shoulder press', camera: 'Front view. Keep one hip, shoulder, elbow and wrist visible.', demoOnly: false },
+  jumpingJacks: { label: 'Jumping jacks', camera: 'Front view. Keep both wrists, shoulders and ankles in frame.', demoOnly: false }
 };
 
 export function createExerciseCounter(name) {
@@ -51,6 +55,7 @@ export function createExerciseCounter(name) {
   }
   const definition = DEFINITIONS[name];
   if (!definition) return null;
+  if (name === 'jumpingJacks') return createJumpingJackCounter();
   let count = 0;
   let phase = 'waiting';
   let angle = null;
@@ -148,6 +153,34 @@ export function createExerciseCounter(name) {
           ? 'Finish overhead with your elbow extended.' : 'Finish with your arm extended.'
       }[phase];
       return { count, phase, feedback, angle: Math.round(angle), side: best.name };
+    }
+  };
+}
+
+function createJumpingJackCounter() {
+  let count = 0;
+  let open = false;
+  return {
+    reset() { count = 0; open = false; },
+    update(world, now, image = world) {
+      const required = [11, 12, 15, 16, 27, 28];
+      const missing = required.filter((index) => {
+        const p = image?.[index];
+        return !world?.[index] || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)
+          || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1 || (p.visibility ?? 1) < 0.5;
+      });
+      if (missing.length) return { count, phase: open ? 'open' : 'waiting', feedback: 'Keep both wrists, shoulders and ankles visible.' };
+      const armsUp = image[15].y < image[11].y - 0.04 && image[16].y < image[12].y - 0.04;
+      const legSpread = Math.abs(image[27].x - image[28].x);
+      const isOpen = armsUp && legSpread > 0.28;
+      const isClosed = image[15].y > image[11].y && image[16].y > image[12].y && legSpread < 0.24;
+      if (isOpen) open = true;
+      if (open && isClosed) { count++; open = false; }
+      return {
+        count,
+        phase: open ? 'open' : 'ready',
+        feedback: open ? 'Bring your arms and feet back together.' : 'Jump out with arms overhead, then return to center.'
+      };
     }
   };
 }

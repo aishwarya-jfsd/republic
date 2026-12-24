@@ -25,7 +25,7 @@ Without this local file, the studio still opens and displays a trainer loading e
 - **WASD** moves. Enable mouse look or right-drag to rotate the camera. **Esc** releases pointer lock. **R** resets position.
 - On touch devices, use the left stick to move and drag the scene to look.
 - Select **Start squat demo** to animate the trainer. Select **Stop squat demo** to return to idle.
-- Choose Squats, Bicep curls or Shoulder press in Webcam practice. Select the trainer demo button to preview that exercise. Bicep curls and shoulder press use a front view with one arm visible.
+- Choose Squats, Bicep curls, Shoulder press or Jumping jacks in Webcam practice. Select the trainer demo button to preview that exercise. Bicep curls and shoulder press use a front view with one arm visible; jumping jacks need both wrists, shoulders and ankles in frame.
 - Open **Webcam practice**, then select **Enable webcam**. Allow camera access and keep the hip, knee and ankle of one leg visible from the side. The counter does not check head visibility. Select **Stop webcam** to release the camera.
 - Open **Workout timer** to choose a duration, start, pause, finish or reset the timer. The summary and webcam panel share the total squat count. Use **Reset count** in Webcam practice to clear it.
 - Desktop controls sit beside the scene. On smaller screens they appear in a scrollable panel below it.

@@ -14,6 +14,7 @@
 - The skeleton preview uses gold lines, glowing joints, a subtle grid and a larger rep counter. Face landmarks remain hidden.
 - Added Bicep curls to the exercise selector with a trainer demo, one-arm webcam rep counting and front-view guidance. Build and 14 tests passed.
 - Added Shoulder press with a trainer demo, one-arm webcam rep counting, elbow extension feedback and front-view guidance. Build and 15 tests passed.
+- Added Jumping jacks with a trainer demo, full open-and-close webcam counting and front-view guidance. Build and 16 tests passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
@@ -25,6 +26,7 @@
 
 ## Next
 - Check live Bicep curls and Shoulder press detection, trainer poses and camera guidance.
-- Add Jumping jacks, then continue through the requested exercise list in order.
+- Check live Shoulder press and Jumping jacks detection and demo poses.
+- Add Lunges, then continue through the requested exercise list in order.
 
 No backend or database is included. Nothing is pushed.

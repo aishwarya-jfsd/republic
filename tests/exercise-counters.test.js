@@ -61,3 +61,23 @@ test('shoulder press counts a full press using one visible arm', () => {
   assert.equal(state.side, 'left');
   assert.equal(EXERCISE_INFO.shoulderPress.demoOnly, false);
 });
+
+test('jumping jacks count an open and closed position', () => {
+  const counter = createExerciseCounter('jumpingJacks');
+  const pose = (armsUp, legSpread) => {
+    const image = [];
+    for (const [index, x, y] of [[11, 0.4, 0.4], [12, 0.6, 0.4], [15, 0.4, armsUp ? 0.1 : 0.7], [16, 0.6, armsUp ? 0.1 : 0.7], [27, 0.5 - legSpread / 2, 0.9], [28, 0.5 + legSpread / 2, 0.9]]) {
+      image[index] = { x, y, visibility: 1 };
+    }
+    const world = image.map((point) => point && ({ ...point, z: 0 }));
+    return { world, image };
+  };
+  const start = pose(false, 0.12);
+  let state = counter.update(start.world, 100, start.image);
+  const open = pose(true, 0.4);
+  state = counter.update(open.world, 200, open.image);
+  const closed = pose(false, 0.12);
+  state = counter.update(closed.world, 300, closed.image);
+  assert.equal(state.count, 1);
+  assert.equal(EXERCISE_INFO.jumpingJacks.demoOnly, false);
+});
