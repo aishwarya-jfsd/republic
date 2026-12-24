@@ -1,6 +1,6 @@
 import { createWorkoutClock, formatTime } from './workout-clock.js';
 
-export function createWorkoutTimer(container, reps, onComplete = () => {}) {
+export function createWorkoutTimer(container, reps, onComplete = () => {}, getExercise = () => 'Squats') {
   const clock = createWorkoutClock();
   const panel = document.createElement('section');
   panel.className = 'workout-panel tool-card';
@@ -46,7 +46,7 @@ export function createWorkoutTimer(container, reps, onComplete = () => {}) {
   function updateSummary() {
     const state = clock.snapshot(performance.now());
     if (state.state === 'complete') {
-      summary.textContent = 'Time ' + formatTime(state.elapsed) + ' · Squat reps ' + reps.count;
+      summary.textContent = 'Time ' + formatTime(state.elapsed) + ' · ' + getExercise() + ' reps ' + reps.count;
     }
   }
   reps.subscribe(updateSummary);

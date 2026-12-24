@@ -186,6 +186,11 @@ export function createTrainer(scene, container) {
       demoName = name;
       demoTime = 0;
       demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
+    },
+    setExercise(name, label) {
+      demoName = name;
+      demoTime = 0;
+      demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
     }
   };
 }

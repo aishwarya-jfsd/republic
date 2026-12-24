@@ -6,25 +6,21 @@ export function createPoseCoach(container, reps, trainer) {
   const panel = document.createElement('section');
   panel.className = 'pose-panel';
   panel.innerHTML = `
-    <button type="button" class="pose-toggle" aria-expanded="false">Webcam practice</button>
-    <div class="pose-content" hidden>
+    <div class="exercise-toolbar">
       <label class="exercise-picker">Exercise
         <select>
-          <option value="squat">Squats</option>
-          <option value="bicepCurls">Bicep curls</option>
-          <option value="shoulderPress">Shoulder press</option>
-          <option value="jumpingJacks">Jumping jacks</option>
-          <option value="lunges">Lunges</option>
-          <option value="calfRaises">Calf raises</option>
-          <option value="legRaises">Leg raises</option>
-          <option value="crunches">Crunches</option>
-          <option value="pushUps">Push-ups</option>
-          <option value="burpees">Burpees</option>
-          <option value="plank">Plank</option>
-          <option value="shoulderStretch">Shoulder stretch</option>
+          <option value="squat">Squats</option><option value="bicepCurls">Bicep curls</option>
+          <option value="shoulderPress">Shoulder press</option><option value="jumpingJacks">Jumping jacks</option>
+          <option value="lunges">Lunges</option><option value="calfRaises">Calf raises</option>
+          <option value="legRaises">Leg raises</option><option value="crunches">Crunches</option>
+          <option value="pushUps">Push-ups</option><option value="burpees">Burpees</option>
+          <option value="plank">Plank</option><option value="shoulderStretch">Shoulder stretch</option>
           <option value="hamstringStretch">Hamstring stretch</option>
         </select>
       </label>
+    </div>
+    <button type="button" class="pose-toggle" aria-expanded="false">Webcam practice</button>
+    <div class="pose-content" hidden>
       <p class="exercise-camera"></p>
       <p class="exercise-note" hidden></p>
       <div class="pose-preview">
@@ -42,6 +38,8 @@ export function createPoseCoach(container, reps, trainer) {
     </div>
   `;
   container.appendChild(panel);
+  const demoButton = container.querySelector('.trainer-demo');
+  if (demoButton) panel.querySelector('.exercise-toolbar').appendChild(demoButton);
   const toggle = panel.querySelector('.pose-toggle');
   const content = panel.querySelector('.pose-content');
   const video = panel.querySelector('video');
@@ -62,6 +60,7 @@ export function createPoseCoach(container, reps, trainer) {
   const countLabel = panel.querySelector('.pose-count span');
   const feedback = panel.querySelector('.pose-feedback');
   const selector = panel.querySelector('.exercise-picker select');
+  const title = panel.querySelector('.pose-toggle');
   const cameraGuide = panel.querySelector('.exercise-camera');
   const exerciseNote = panel.querySelector('.exercise-note');
   let exercise = selector.value;
@@ -179,6 +178,8 @@ export function createPoseCoach(container, reps, trainer) {
   function selectExercise() {
     exercise = selector.value;
     const info = EXERCISE_INFO[exercise];
+    title.textContent = info.label + ' · Webcam practice';
+    trainer?.setExercise?.(exercise, info.label.toLowerCase());
     counter = createExerciseCounter(exercise);
     if (info.demoOnly && running) stop();
     reps.reset();
@@ -209,5 +210,5 @@ export function createPoseCoach(container, reps, trainer) {
     if (document.hidden) stop();
   });
   window.addEventListener('pagehide', stop);
-  return { stop };
+  return { stop, getExerciseLabel: () => EXERCISE_INFO[exercise].label };
 }

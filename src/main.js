@@ -215,9 +215,8 @@ const colliders = [
 const controller = createPlayerController(scene, camera, renderer.domElement, container, colliders, viewport, tools);
 const performanceMonitor = createPerformanceMonitor(renderer, tools, maxPixelRatio);
 const reps = createRepSession();
-let poseCoach;
-createWorkoutTimer(tools, reps, () => poseCoach?.stop());
-poseCoach = createPoseCoach(tools, reps, trainer);
+let poseCoach = createPoseCoach(tools, reps, trainer);
+createWorkoutTimer(tools, reps, () => poseCoach?.stop(), () => poseCoach.getExerciseLabel());
 let needsRender = true;
 
 function resize() {
