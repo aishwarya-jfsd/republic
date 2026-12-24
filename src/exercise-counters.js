@@ -11,12 +11,31 @@ const DEFINITIONS = {
     return: 145,
     minimumMs: 350,
     position: 'Face the camera with your upper arms visible.'
+  },
+  shoulderPress: {
+    sides: [
+      { name: 'left', indices: [23, 11, 13, 15], parts: ['hip', 'shoulder', 'elbow', 'wrist'] },
+      { name: 'right', indices: [24, 12, 14, 16], parts: ['hip', 'shoulder', 'elbow', 'wrist'] }
+    ],
+    measure(joints) {
+      return {
+        angle: kneeAngle(joints[0], joints[1], joints[2]),
+        straightArm: kneeAngle(joints[1], joints[2], joints[3])
+      };
+    },
+    direction: 'press',
+    start: 85,
+    low: 145,
+    return: 95,
+    minimumMs: 450,
+    position: 'Front view. Keep one hip, shoulder, elbow and wrist visible.'
   }
 };
 
 export const EXERCISE_INFO = {
   squat: { label: 'Squats', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
-  bicepCurls: { label: 'Bicep curls', camera: 'Front view. Keep one shoulder, elbow and wrist visible.', demoOnly: false }
+  bicepCurls: { label: 'Bicep curls', camera: 'Front view. Keep one shoulder, elbow and wrist visible.', demoOnly: false },
+  shoulderPress: { label: 'Shoulder press', camera: 'Front view. Keep one hip, shoulder, elbow and wrist visible.', demoOnly: false }
 };
 
 export function createExerciseCounter(name) {
@@ -68,9 +87,12 @@ export function createExerciseCounter(name) {
           const p = image?.[index] ?? world?.[index];
           return Math.min(min, p?.visibility ?? 1);
         }, 1);
-        return { ...side, sideIndex, joints, missing, confidence, angle: missing.length ? null : kneeAngle(...joints) };
+        const measured = missing.length ? null : definition.measure
+          ? definition.measure(joints) : { angle: kneeAngle(...joints) };
+        return { ...side, sideIndex, joints, missing, confidence, ...measured };
       });
-      const valid = sides.filter((side) => side.angle !== null);
+      const valid = sides.filter((side) => Number.isFinite(side.angle)
+        && (definition.direction !== 'press' || side.straightArm >= 130));
       if (!valid.length) {
         if (now - lastSeen > 500) resetTracking();
         const best = sides.reduce((a, b) => a.missing.length <= b.missing.length ? a : b);
@@ -79,6 +101,8 @@ export function createExerciseCounter(name) {
           phase,
           feedback: best.missing.length
             ? 'Keep your ' + best.name + ' ' + best.missing.join(', ') + ' in view.'
+            : definition.direction === 'press' && Number.isFinite(best.angle)
+              ? 'Extend your elbow to track the press.'
             : definition.position
         };
       }
@@ -91,34 +115,37 @@ export function createExerciseCounter(name) {
       lastSeen = now;
       angle = angle === null ? best.angle : angle + (best.angle - angle) * (1 - Math.exp(-Math.max(0, elapsed) / 80));
 
-      if (phase === 'waiting' && angle > definition.start) phase = 'ready';
-      if (phase === 'ready' && angle < definition.low + 15) {
+      const isPress = definition.direction === 'press';
+      if (phase === 'waiting' && (isPress ? angle < definition.start : angle > definition.start)) phase = 'ready';
+      if (phase === 'ready' && (isPress ? angle > definition.return + 15 : angle < definition.low + 15)) {
         phase = 'moving';
         started = now;
       }
       if (phase === 'moving') {
-        if (angle <= definition.low) {
+        if (isPress ? angle >= definition.low : angle <= definition.low) {
           bottomSince ??= now;
           if (now - bottomSince > 100) phase = 'bottom';
-        } else if (angle > definition.return) {
+        } else if (isPress ? angle < definition.start : angle > definition.return) {
           phase = 'ready';
           bottomSince = 0;
         } else {
           bottomSince = 0;
         }
       }
-      if (phase === 'bottom' && angle > definition.low + 35) phase = 'returning';
-      if (phase === 'returning' && angle >= definition.return) {
+      if (phase === 'bottom' && (isPress ? angle < definition.low - 35 : angle > definition.low + 35)) phase = 'returning';
+      if (phase === 'returning' && (isPress ? angle <= definition.start : angle >= definition.return)) {
         if (now - started >= definition.minimumMs) count++;
         phase = 'ready';
         bottomSince = 0;
       }
       const feedback = {
         waiting: 'Face the camera and keep one arm in view.',
-        ready: 'Curl your hand toward your shoulder, then lower it.',
-        moving: 'Curl smoothly.',
+        ready: definition.direction === 'press'
+          ? 'Press overhead, then lower to shoulder height.' : 'Curl your hand toward your shoulder, then lower it.',
+        moving: definition.direction === 'press' ? 'Press smoothly overhead.' : 'Curl smoothly.',
         bottom: 'Lower your arm with control.',
-        returning: 'Finish with your arm extended.'
+        returning: definition.direction === 'press'
+          ? 'Finish overhead with your elbow extended.' : 'Finish with your arm extended.'
       }[phase];
       return { count, phase, feedback, angle: Math.round(angle), side: best.name };
     }

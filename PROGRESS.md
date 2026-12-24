@@ -13,6 +13,7 @@
 - Webcam practice defaults to a black skeleton preview. Video is shown only after opting in, and stopping the camera restores privacy mode. The app does not save or upload frames.
 - The skeleton preview uses gold lines, glowing joints, a subtle grid and a larger rep counter. Face landmarks remain hidden.
 - Added Bicep curls to the exercise selector with a trainer demo, one-arm webcam rep counting and front-view guidance. Build and 14 tests passed.
+- Added Shoulder press with a trainer demo, one-arm webcam rep counting, elbow extension feedback and front-view guidance. Build and 15 tests passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
@@ -23,7 +24,7 @@
 - No medical assessment is provided.
 
 ## Next
-- Add Shoulder press with trainer demo, webcam counting and camera guidance.
-- Add the remaining listed exercises in order.
+- Check live Bicep curls and Shoulder press detection, trainer poses and camera guidance.
+- Add Jumping jacks, then continue through the requested exercise list in order.
 
 No backend or database is included. Nothing is pushed.

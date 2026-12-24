@@ -12,6 +12,7 @@ export function createPoseCoach(container, reps, trainer) {
         <select>
           <option value="squat">Squats</option>
           <option value="bicepCurls">Bicep curls</option>
+          <option value="shoulderPress">Shoulder press</option>
         </select>
       </label>
       <p class="exercise-camera"></p>
@@ -171,7 +172,7 @@ export function createPoseCoach(container, reps, trainer) {
     exerciseNote.hidden = !info.demoOnly;
     exerciseNote.textContent = info.demoOnly ? 'Trainer demo only. Webcam rep counting is not reliable for this movement.' : '';
     feedback.textContent = 'Ready for ' + info.label.toLowerCase() + '.';
-    trainer?.setDemo(info.label.toLowerCase());
+    trainer?.setDemo(exercise, info.label.toLowerCase());
     if (!running) start.textContent = 'Enable webcam';
   }
   selector.addEventListener('change', selectExercise);

@@ -145,8 +145,10 @@ export function createTrainer(scene, container) {
       const foot = THREE.MathUtils.degToRad(-40) * amount;
       const anglesByName = demoName === 'bicepCurls'
         ? [0, 0, 0, 0, 0, 0, 0, 0, 0, -105, -105]
-        : [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount, 0, 0, 0, 0];
-      const angles = anglesByName.map((value) => value * (demoName === 'bicepCurls' ? amount : 1));
+        : demoName === 'shoulderPress'
+          ? [0, 0, 0, 0, 0, 0, 0, -150, -150, -5, -5]
+          : [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount, 0, 0, 0, 0];
+      const angles = anglesByName.map((value) => value * (demoName === 'squat' ? 1 : amount));
       for (let i = 0; i < poseBones.length; i++) {
         const bone = poseBones[i];
         bone.parent.getWorldQuaternion(parentRotation).invert();
@@ -156,13 +158,13 @@ export function createTrainer(scene, container) {
         bone.updateWorldMatrix(false, true);
       }
       // Lower and shift the hips to keep the feet near the floor.
-      normalized.position.y = baseY - 0.45 * (1 - Math.cos(thigh)) - 0.43 * (1 - Math.cos(thigh + calf));
-      normalized.position.z = -0.45 * Math.sin(-thigh) + 0.43 * Math.sin(thigh + calf);
+      normalized.position.y = baseY - (demoName === 'squat' ? 0.45 * (1 - Math.cos(thigh)) + 0.43 * (1 - Math.cos(thigh + calf)) : 0);
+      normalized.position.z = demoName === 'squat' ? -0.45 * Math.sin(-thigh) + 0.43 * Math.sin(thigh + calf) : 0;
     },
-    setDemo(name) {
+    setDemo(name, label = name) {
       demoName = name;
       demoTime = 0;
-      demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + name + ' demo';
+      demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
     }
   };
 }
