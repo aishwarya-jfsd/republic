@@ -20,6 +20,7 @@
 - Added Leg raises with a trainer demo and an on-screen demo-only notice because floor-pose landmarks are often occluded. Build and 19 tests passed.
 - Added Crunches with a trainer demo, one-side webcam rep counting and side-view guidance. Build and 20 tests passed.
 - Added Push-ups with a trainer demo, one-arm webcam rep counting and side-view guidance. Build and 21 tests passed.
+- Added Burpees with a trainer demo and an on-screen demo-only notice because its floor transitions are not reliably countable. Build and 22 tests passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
@@ -34,6 +35,7 @@
 - Check live Lunges detection and demo pose.
 - Check live Crunches detection and demo pose.
 - Check live Push-ups detection and demo pose.
-- Add Burpees, then continue through the requested exercise list in order.
+- Check live Push-ups detection and demo pose.
+- Add Plank, then continue through the requested exercise list in order.
 
 No backend or database is included. Nothing is pushed.

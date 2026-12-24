@@ -150,3 +150,8 @@ test('push-ups count an elbow bend and extension using one arm', () => {
   }
   assert.equal(state.count, 1);
 });
+
+test('burpees are clearly marked trainer demo only', () => {
+  assert.equal(EXERCISE_INFO.burpees.demoOnly, true);
+  assert.equal(createExerciseCounter('burpees'), null);
+});

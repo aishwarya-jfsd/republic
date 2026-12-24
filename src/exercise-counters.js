@@ -71,6 +71,9 @@ const DEFINITIONS = {
     return: 150,
     minimumMs: 350,
     position: 'Side view. Keep one shoulder, elbow and wrist visible.'
+  },
+  burpees: {
+    position: 'Trainer demo only.'
   }
 };
 
@@ -83,7 +86,8 @@ export const EXERCISE_INFO = {
   calfRaises: { label: 'Calf raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
   legRaises: { label: 'Leg raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
   crunches: { label: 'Crunches', camera: 'Side view. Keep one shoulder, hip and knee visible.', demoOnly: false },
-  pushUps: { label: 'Push-ups', camera: 'Side view. Keep one shoulder, elbow and wrist visible.', demoOnly: false }
+  pushUps: { label: 'Push-ups', camera: 'Side view. Keep one shoulder, elbow and wrist visible.', demoOnly: false },
+  burpees: { label: 'Burpees', camera: 'A side view shows the trainer demo.', demoOnly: true }
 };
 
 export function createExerciseCounter(name) {
