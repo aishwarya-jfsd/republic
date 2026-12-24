@@ -28,17 +28,14 @@
 ## Untested
 - Visual squat form and foot placement on the trainer.
 - Live webcam permission, pose detection and real-world rep accuracy.
+- Live rep counting for Bicep curls, Shoulder press, Jumping jacks, Lunges, Crunches and Push-ups; hold timing for Plank and both stretches.
+- Visual trainer demos and camera guidance for the new exercises.
 - Timer and completion screen in a browser.
 - Responsive layout and count persistence on actual desktop and mobile devices.
 - Performance with webcam inference on Intel Iris Xe.
 - No medical assessment is provided.
 
 ## Next
-- Check live Bicep curls and Shoulder press detection, trainer poses and camera guidance.
-- Check live Lunges detection and demo pose.
-- Check live Crunches detection and demo pose.
-- Check live Push-ups detection and demo pose.
-- Check live hold timing and trainer demos for Plank, Shoulder stretch and Hamstring stretch.
 - All requested exercises are implemented; do a full browser and device review.
 
 No backend or database is included. Nothing is pushed.
