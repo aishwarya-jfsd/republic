@@ -140,17 +140,17 @@ export function createTrainer(scene, container) {
         normalized.position.z = 0;
         return;
       }
-      const amount = demoWeight * (1 - Math.cos(demoTime * Math.PI * 2 / 3.2)) / 2;
+      const amount = demoWeight * (1 - Math.cos(demoTime * Math.PI * 2 / 3)) / 2;
       normalized.rotation.z = demoName === 'plank' ? Math.PI / 2 * demoWeight : 0;
       const thigh = THREE.MathUtils.degToRad(-65) * amount;
       const calf = THREE.MathUtils.degToRad(105) * amount;
       const foot = THREE.MathUtils.degToRad(-40) * amount;
       const anglesByName = demoName === 'bicepCurls'
-        ? [0, 0, 0, 0, 0, 0, 0, 0, 0, -105, -105]
+        ? [0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(8), 0, 0, THREE.MathUtils.degToRad(-120), THREE.MathUtils.degToRad(-120)]
         : demoName === 'shoulderPress'
-          ? [0, 0, 0, 0, 0, 0, 0, -150, -150, -5, -5]
+          ? [0, 0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(-150), THREE.MathUtils.degToRad(-150), 0, 0]
           : demoName === 'jumpingJacks'
-            ? [THREE.MathUtils.degToRad(-45), THREE.MathUtils.degToRad(45), 0, 0, 0, 0, 0, -150, -150, -5, -5]
+            ? [THREE.MathUtils.degToRad(-45), THREE.MathUtils.degToRad(45), 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(-150), THREE.MathUtils.degToRad(-150), 0, 0]
           : demoName === 'lunges'
             ? [THREE.MathUtils.degToRad(-45), THREE.MathUtils.degToRad(15), THREE.MathUtils.degToRad(85), THREE.MathUtils.degToRad(25), 0, 0, THREE.MathUtils.degToRad(10), 0, 0, 0, 0]
           : demoName === 'calfRaises'
@@ -164,10 +164,11 @@ export function createTrainer(scene, container) {
           : demoName === 'burpees'
             ? [THREE.MathUtils.degToRad(-55), THREE.MathUtils.degToRad(-55), THREE.MathUtils.degToRad(95), THREE.MathUtils.degToRad(95), 0, 0, THREE.MathUtils.degToRad(25), -110, -110, -35, -35]
           : demoName === 'shoulderStretch'
-            ? [0, 0, 0, 0, 0, 0, 0, -90, 75, -70, -70]
+            ? [0, 0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(-90), THREE.MathUtils.degToRad(75), THREE.MathUtils.degToRad(-70), THREE.MathUtils.degToRad(-70)]
           : demoName === 'hamstringStretch'
             ? [0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(55), 0, 0, -40, -40]
           : [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount, 0, 0, 0, 0];
+      const floorDemo = ['pushUps', 'burpees', 'plank', 'crunches', 'legRaises'].includes(demoName);
       const angles = anglesByName.map((value) => value * (demoName === 'squat' ? 1 : amount));
       for (let i = 0; i < poseBones.length; i++) {
         const bone = poseBones[i];
@@ -185,12 +186,20 @@ export function createTrainer(scene, container) {
     setDemo(name, label = name) {
       demoName = name;
       demoTime = 0;
-      demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
+      const floorComingSoon = ['pushUps', 'burpees', 'plank', 'crunches', 'legRaises'].includes(name);
+      demoButton.disabled = floorComingSoon || !poseBones.length;
+      if (floorComingSoon) demoRequested = false;
+      demoButton.setAttribute('aria-pressed', String(demoRequested));
+      demoButton.textContent = floorComingSoon ? 'Demo coming soon' : demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
     },
     setExercise(name, label) {
       demoName = name;
       demoTime = 0;
-      demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
+      const floorComingSoon = ['pushUps', 'burpees', 'plank', 'crunches', 'legRaises'].includes(name);
+      if (floorComingSoon) demoRequested = false;
+      demoButton.disabled = floorComingSoon || !poseBones.length;
+      demoButton.setAttribute('aria-pressed', String(demoRequested));
+      demoButton.textContent = floorComingSoon ? 'Demo coming soon' : demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
     }
   };
 }
