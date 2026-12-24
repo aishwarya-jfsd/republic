@@ -186,20 +186,20 @@ export function createTrainer(scene, container) {
     setDemo(name, label = name) {
       demoName = name;
       demoTime = 0;
-      const floorComingSoon = ['pushUps', 'burpees', 'plank', 'crunches', 'legRaises'].includes(name);
-      demoButton.disabled = floorComingSoon || !poseBones.length;
-      if (floorComingSoon) demoRequested = false;
+      const comingSoon = name !== 'squat';
+      demoButton.disabled = comingSoon || !poseBones.length;
+      if (comingSoon) demoRequested = false;
       demoButton.setAttribute('aria-pressed', String(demoRequested));
-      demoButton.textContent = floorComingSoon ? 'Demo coming soon' : demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
+      demoButton.textContent = comingSoon ? 'Demo coming soon' : demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
     },
     setExercise(name, label) {
       demoName = name;
       demoTime = 0;
-      const floorComingSoon = ['pushUps', 'burpees', 'plank', 'crunches', 'legRaises'].includes(name);
-      if (floorComingSoon) demoRequested = false;
-      demoButton.disabled = floorComingSoon || !poseBones.length;
+      const comingSoon = name !== 'squat';
+      if (comingSoon) demoRequested = false;
+      demoButton.disabled = comingSoon || !poseBones.length;
       demoButton.setAttribute('aria-pressed', String(demoRequested));
-      demoButton.textContent = floorComingSoon ? 'Demo coming soon' : demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
+      demoButton.textContent = comingSoon ? 'Demo coming soon' : demoRequested ? 'Stop trainer demo' : 'Start ' + label + ' demo';
     }
   };
 }
