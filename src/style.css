@@ -88,6 +88,15 @@ kbd { padding: 2px 4px; border: 1px solid #6b5b40; border-radius: 3px; font: 11p
 .hud-hint { margin-top: 5px; color: #b7a789; font-size: 11px; }
 
 .pose-panel, .workout-panel { font-size: 13px; }
+.exercise-picker { display: flex; flex-direction: column; gap: 5px; margin: 8px 0; }
+.exercise-picker select {
+  padding: 7px;
+  border: 1px solid #a68043;
+  border-radius: 4px;
+  background: #222329;
+  color: #f2e6cf;
+}
+.exercise-note { color: #edc574; }
 .pose-toggle, .workout-toggle { width: 100%; }
 .pose-content, .workout-content, .workout-completion { margin-top: 10px; }
 .pose-content h2, .workout-completion h2 {

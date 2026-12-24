@@ -19,6 +19,7 @@ export function createTrainer(scene, container) {
   let normalized = null;
   let baseY = 0;
   let demoRequested = false;
+  let demoName = 'squat';
   let demoWeight = 0;
   let demoTime = 0;
   let poseBones = [];
@@ -37,7 +38,7 @@ export function createTrainer(scene, container) {
   demoButton.addEventListener('click', () => {
     demoRequested = !demoRequested;
     if (demoRequested) demoTime = 0;
-    demoButton.textContent = demoRequested ? 'Stop squat demo' : 'Start squat demo';
+    demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + demoName + ' demo';
     demoButton.setAttribute('aria-pressed', String(demoRequested));
   });
   const frustum = new THREE.Frustum();
@@ -80,7 +81,8 @@ export function createTrainer(scene, container) {
     baseY = normalized.position.y;
     normalized.add(model);
     stand.add(normalized);
-    const names = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'spine_01'];
+    const names = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r',
+      'spine_01', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r'];
     const bones = new Map();
     model.traverse((object) => {
       if (object.isBone) bones.set(object.name.toLowerCase(), object);
@@ -141,7 +143,10 @@ export function createTrainer(scene, container) {
       const thigh = THREE.MathUtils.degToRad(-65) * amount;
       const calf = THREE.MathUtils.degToRad(105) * amount;
       const foot = THREE.MathUtils.degToRad(-40) * amount;
-      const angles = [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount];
+      const anglesByName = demoName === 'bicepCurls'
+        ? [0, 0, 0, 0, 0, 0, 0, 0, 0, -105, -105]
+        : [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount, 0, 0, 0, 0];
+      const angles = anglesByName.map((value) => value * (demoName === 'bicepCurls' ? amount : 1));
       for (let i = 0; i < poseBones.length; i++) {
         const bone = poseBones[i];
         bone.parent.getWorldQuaternion(parentRotation).invert();
@@ -153,6 +158,11 @@ export function createTrainer(scene, container) {
       // Lower and shift the hips to keep the feet near the floor.
       normalized.position.y = baseY - 0.45 * (1 - Math.cos(thigh)) - 0.43 * (1 - Math.cos(thigh + calf));
       normalized.position.z = -0.45 * Math.sin(-thigh) + 0.43 * Math.sin(thigh + calf);
+    },
+    setDemo(name) {
+      demoName = name;
+      demoTime = 0;
+      demoButton.textContent = demoRequested ? 'Stop trainer demo' : 'Start ' + name + ' demo';
     }
   };
 }

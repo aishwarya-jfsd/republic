@@ -217,7 +217,7 @@ const performanceMonitor = createPerformanceMonitor(renderer, tools, maxPixelRat
 const reps = createRepSession();
 let poseCoach;
 createWorkoutTimer(tools, reps, () => poseCoach?.stop());
-poseCoach = createPoseCoach(tools, reps);
+poseCoach = createPoseCoach(tools, reps, trainer);
 let needsRender = true;
 
 function resize() {

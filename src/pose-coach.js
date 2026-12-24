@@ -1,14 +1,21 @@
 import { createSquatCounter } from './squat-counter.js';
 import { createSkeletonView } from './skeleton-view.js';
+import { createExerciseCounter, EXERCISE_INFO } from './exercise-counters.js';
 
-export function createPoseCoach(container, reps) {
+export function createPoseCoach(container, reps, trainer) {
   const panel = document.createElement('section');
   panel.className = 'pose-panel';
   panel.innerHTML = `
     <button type="button" class="pose-toggle" aria-expanded="false">Webcam practice</button>
     <div class="pose-content" hidden>
-      <h2>Squat practice</h2>
-      <p>Camera frames stay in this browser. Stand sideways with one hip, knee and ankle visible. Only those joints are checked.</p>
+      <label class="exercise-picker">Exercise
+        <select>
+          <option value="squat">Squats</option>
+          <option value="bicepCurls">Bicep curls</option>
+        </select>
+      </label>
+      <p class="exercise-camera"></p>
+      <p class="exercise-note" hidden></p>
       <div class="pose-preview">
         <canvas class="pose-skeleton" width="320" height="240" aria-label="Detected skeleton"></canvas>
         <video autoplay playsinline muted hidden></video>
@@ -42,7 +49,11 @@ export function createPoseCoach(container, reps) {
   const reset = panel.querySelector('.pose-reset');
   const count = panel.querySelector('.pose-count strong');
   const feedback = panel.querySelector('.pose-feedback');
-  const counter = createSquatCounter();
+  const selector = panel.querySelector('.exercise-picker select');
+  const cameraGuide = panel.querySelector('.exercise-camera');
+  const exerciseNote = panel.querySelector('.exercise-note');
+  let exercise = selector.value;
+  let counter = createExerciseCounter(exercise);
   let stream = null;
   let landmarker = null;
   let running = false;
@@ -81,8 +92,8 @@ export function createPoseCoach(container, reps) {
         const result = landmarker.detectForVideo(video, now);
         if (!showVideo.checked) view.draw(result.landmarks[0], video.videoWidth, video.videoHeight);
         const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
-        if (state.reps > lastReps) reps.add(state.reps - lastReps);
-        lastReps = state.reps;
+        if (state.count > lastReps) reps.add(state.count - lastReps);
+        lastReps = state.count;
         if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
       } catch (error) {
         stop();
@@ -150,13 +161,28 @@ export function createPoseCoach(container, reps) {
     if (content.hidden) stop();
   });
   start.addEventListener('click', () => running ? stop() : enable());
+  function selectExercise() {
+    exercise = selector.value;
+    const info = EXERCISE_INFO[exercise];
+    counter = createExerciseCounter(exercise);
+    reps.reset();
+    lastReps = 0;
+    cameraGuide.textContent = info.camera;
+    exerciseNote.hidden = !info.demoOnly;
+    exerciseNote.textContent = info.demoOnly ? 'Trainer demo only. Webcam rep counting is not reliable for this movement.' : '';
+    feedback.textContent = 'Ready for ' + info.label.toLowerCase() + '.';
+    trainer?.setDemo(info.label.toLowerCase());
+    if (!running) start.textContent = 'Enable webcam';
+  }
+  selector.addEventListener('change', selectExercise);
+  selectExercise();
   reset.addEventListener('click', () => {
     reps.reset();
   });
   reps.subscribe((value, reset) => {
     count.textContent = String(value);
     if (reset) {
-      counter.reset();
+      counter.reset?.();
       lastReps = 0;
     }
   });
