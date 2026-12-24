@@ -137,3 +137,16 @@ test('crunches count a curl and return using one visible side', () => {
   }
   assert.equal(state.count, 1);
 });
+
+test('push-ups count an elbow bend and extension using one arm', () => {
+  const counter = createExerciseCounter('pushUps');
+  let now = 1000;
+  let state;
+  for (const angle of [170, 120, 75, 75, 75, 110, 160, 170]) {
+    for (let i = 0; i < 5; i++) {
+      const pose = armPose(angle);
+      state = counter.update(pose.world, now += 100, pose.image);
+    }
+  }
+  assert.equal(state.count, 1);
+});

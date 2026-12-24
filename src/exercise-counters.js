@@ -60,6 +60,17 @@ const DEFINITIONS = {
     return: 150,
     minimumMs: 350,
     position: 'Side view. Keep one shoulder, hip and knee visible.'
+  },
+  pushUps: {
+    sides: [
+      { name: 'left', indices: [11, 13, 15], parts: ['shoulder', 'elbow', 'wrist'] },
+      { name: 'right', indices: [12, 14, 16], parts: ['shoulder', 'elbow', 'wrist'] }
+    ],
+    start: 150,
+    low: 85,
+    return: 150,
+    minimumMs: 350,
+    position: 'Side view. Keep one shoulder, elbow and wrist visible.'
   }
 };
 
@@ -71,7 +82,8 @@ export const EXERCISE_INFO = {
   lunges: { label: 'Lunges', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
   calfRaises: { label: 'Calf raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
   legRaises: { label: 'Leg raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
-  crunches: { label: 'Crunches', camera: 'Side view. Keep one shoulder, hip and knee visible.', demoOnly: false }
+  crunches: { label: 'Crunches', camera: 'Side view. Keep one shoulder, hip and knee visible.', demoOnly: false },
+  pushUps: { label: 'Push-ups', camera: 'Side view. Keep one shoulder, elbow and wrist visible.', demoOnly: false }
 };
 
 export function createExerciseCounter(name) {
@@ -179,11 +191,13 @@ export function createExerciseCounter(name) {
       const feedback = {
         waiting: 'Face the camera and keep one arm in view.',
         ready: definition.direction === 'press'
-          ? 'Press overhead, then lower to shoulder height.' : 'Curl your hand toward your shoulder, then lower it.',
-        moving: definition.direction === 'press' ? 'Press smoothly overhead.' : 'Curl smoothly.',
-        bottom: 'Lower your arm with control.',
+          ? 'Press overhead, then lower to shoulder height.' : name === 'pushUps'
+            ? 'Lower your chest, then press away from the floor.' : 'Curl your hand toward your shoulder, then lower it.',
+        moving: definition.direction === 'press' ? 'Press smoothly overhead.' : name === 'pushUps' ? 'Lower with control.' : 'Curl smoothly.',
+        bottom: name === 'pushUps' ? 'Press away from the floor.' : 'Lower your arm with control.',
         returning: definition.direction === 'press'
-          ? 'Finish overhead with your elbow extended.' : 'Finish with your arm extended.'
+          ? 'Finish overhead with your elbow extended.' : name === 'pushUps'
+            ? 'Finish with your elbow extended.' : 'Finish with your arm extended.'
       }[phase];
       return { count, phase, feedback, angle: Math.round(angle), side: best.name };
     }
