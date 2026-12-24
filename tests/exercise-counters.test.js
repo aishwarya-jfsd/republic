@@ -109,3 +109,8 @@ test('calf raises are clearly marked trainer demo only', () => {
   assert.equal(EXERCISE_INFO.calfRaises.demoOnly, true);
   assert.equal(createExerciseCounter('calfRaises'), null);
 });
+
+test('leg raises are clearly marked trainer demo only', () => {
+  assert.equal(EXERCISE_INFO.legRaises.demoOnly, true);
+  assert.equal(createExerciseCounter('legRaises'), null);
+});

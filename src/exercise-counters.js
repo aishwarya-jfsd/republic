@@ -46,6 +46,9 @@ const DEFINITIONS = {
   },
   calfRaises: {
     position: 'Trainer demo only.'
+  },
+  legRaises: {
+    position: 'Trainer demo only.'
   }
 };
 
@@ -55,7 +58,8 @@ export const EXERCISE_INFO = {
   shoulderPress: { label: 'Shoulder press', camera: 'Front view. Keep one hip, shoulder, elbow and wrist visible.', demoOnly: false },
   jumpingJacks: { label: 'Jumping jacks', camera: 'Front view. Keep both wrists, shoulders and ankles in frame.', demoOnly: false },
   lunges: { label: 'Lunges', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
-  calfRaises: { label: 'Calf raises', camera: 'A side view shows the trainer demo.', demoOnly: true }
+  calfRaises: { label: 'Calf raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
+  legRaises: { label: 'Leg raises', camera: 'A side view shows the trainer demo.', demoOnly: true }
 };
 
 export function createExerciseCounter(name) {
