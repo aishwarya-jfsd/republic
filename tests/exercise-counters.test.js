@@ -114,3 +114,26 @@ test('leg raises are clearly marked trainer demo only', () => {
   assert.equal(EXERCISE_INFO.legRaises.demoOnly, true);
   assert.equal(createExerciseCounter('legRaises'), null);
 });
+
+test('crunches count a curl and return using one visible side', () => {
+  const counter = createExerciseCounter('crunches');
+  const poseAt = (angle) => {
+    const radians = angle * Math.PI / 180;
+    const world = [];
+    world[11] = { x: 0, y: 1, z: 0, visibility: 1 };
+    world[23] = { x: 0, y: 0, z: 0, visibility: 1 };
+    world[25] = { x: Math.sin(radians), y: Math.cos(radians), z: 0, visibility: 1 };
+    const image = [];
+    for (const index of [11, 23, 25]) image[index] = { x: 0.5, y: 0.5, visibility: 1 };
+    return { world, image };
+  };
+  let now = 1000;
+  let state;
+  for (const angle of [165, 165, 120, 85, 85, 85, 120, 165, 165]) {
+    for (let i = 0; i < 4; i++) {
+      const pose = poseAt(angle);
+      state = counter.update(pose.world, now += 100, pose.image);
+    }
+  }
+  assert.equal(state.count, 1);
+});

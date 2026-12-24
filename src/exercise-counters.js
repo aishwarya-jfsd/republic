@@ -49,6 +49,17 @@ const DEFINITIONS = {
   },
   legRaises: {
     position: 'Trainer demo only.'
+  },
+  crunches: {
+    sides: [
+      { name: 'left', indices: [11, 23, 25], parts: ['shoulder', 'hip', 'knee'] },
+      { name: 'right', indices: [12, 24, 26], parts: ['shoulder', 'hip', 'knee'] }
+    ],
+    start: 150,
+    low: 95,
+    return: 150,
+    minimumMs: 350,
+    position: 'Side view. Keep one shoulder, hip and knee visible.'
   }
 };
 
@@ -59,7 +70,8 @@ export const EXERCISE_INFO = {
   jumpingJacks: { label: 'Jumping jacks', camera: 'Front view. Keep both wrists, shoulders and ankles in frame.', demoOnly: false },
   lunges: { label: 'Lunges', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
   calfRaises: { label: 'Calf raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
-  legRaises: { label: 'Leg raises', camera: 'A side view shows the trainer demo.', demoOnly: true }
+  legRaises: { label: 'Leg raises', camera: 'A side view shows the trainer demo.', demoOnly: true },
+  crunches: { label: 'Crunches', camera: 'Side view. Keep one shoulder, hip and knee visible.', demoOnly: false }
 };
 
 export function createExerciseCounter(name) {

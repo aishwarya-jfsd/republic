@@ -18,6 +18,7 @@
 - Added Lunges with a trainer demo, one-leg webcam rep counting and side-view guidance. Build and 17 tests passed.
 - Added Calf raises with a trainer demo and an on-screen demo-only notice because reliable webcam counting is not available. Build and 18 tests passed.
 - Added Leg raises with a trainer demo and an on-screen demo-only notice because floor-pose landmarks are often occluded. Build and 19 tests passed.
+- Added Crunches with a trainer demo, one-side webcam rep counting and side-view guidance. Build and 20 tests passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
@@ -30,6 +31,7 @@
 ## Next
 - Check live Bicep curls and Shoulder press detection, trainer poses and camera guidance.
 - Check live Lunges detection and demo pose.
-- Add Crunches, then continue through the requested exercise list in order.
+- Check live Crunches detection and demo pose.
+- Add Push-ups, then continue through the requested exercise list in order.
 
 No backend or database is included. Nothing is pushed.
