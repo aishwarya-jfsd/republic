@@ -169,3 +169,17 @@ test('plank accumulates hold seconds while shoulder, hip and ankle align', () =>
   assert.ok(state.holdSeconds >= 1);
   assert.match(state.feedback, /Hold steady/);
 });
+
+test('shoulder stretch times an arm-across-chest hold', () => {
+  const counter = createExerciseCounter('shoulderStretch');
+  const world = [];
+  const image = [];
+  for (const [index, x, y] of [[11, 0.35, 0.35], [12, 0.65, 0.35], [15, 0.5, 0.35], [16, 0.8, 0.7]]) {
+    world[index] = { x, y, z: 0, visibility: 1 };
+    image[index] = { x, y, visibility: 1 };
+  }
+  let state;
+  for (let now = 1000; now <= 3000; now += 200) state = counter.update(world, now, image);
+  assert.ok(state.holdSeconds >= 1);
+  assert.match(state.feedback, /Hold the arm/);
+});

@@ -21,6 +21,7 @@ export function createPoseCoach(container, reps, trainer) {
           <option value="pushUps">Push-ups</option>
           <option value="burpees">Burpees</option>
           <option value="plank">Plank</option>
+          <option value="shoulderStretch">Shoulder stretch</option>
         </select>
       </label>
       <p class="exercise-camera"></p>
