@@ -183,3 +183,18 @@ test('shoulder stretch times an arm-across-chest hold', () => {
   assert.ok(state.holdSeconds >= 1);
   assert.match(state.feedback, /Hold the arm/);
 });
+
+test('hamstring stretch times a reach with an extended knee', () => {
+  const counter = createExerciseCounter('hamstringStretch');
+  const world = [];
+  const image = [];
+  const points = [[11, 0, 2], [23, 0, 1], [25, 0, 0], [27, 0, -1], [15, 0.05, -1]];
+  for (const [index, x, y] of points) {
+    world[index] = { x, y, z: 0, visibility: 1 };
+    image[index] = { x: 0.5 + x / 10, y: 0.5 - y / 10, visibility: 1 };
+  }
+  let state;
+  for (let now = 1000; now <= 3000; now += 200) state = counter.update(world, now, image);
+  assert.ok(state.holdSeconds >= 1);
+  assert.match(state.feedback, /Hold the reach/);
+});

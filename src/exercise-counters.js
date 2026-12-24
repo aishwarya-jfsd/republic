@@ -82,6 +82,10 @@ const DEFINITIONS = {
   shoulderStretch: {
     hold: true,
     position: 'Front view. Keep both shoulders and one wrist visible.'
+  },
+  hamstringStretch: {
+    hold: true,
+    position: 'Side view. Keep one hip, knee, ankle and wrist visible.'
   }
 };
 
@@ -97,7 +101,8 @@ export const EXERCISE_INFO = {
   pushUps: { label: 'Push-ups', camera: 'Side view. Keep one shoulder, elbow and wrist visible.', demoOnly: false },
   burpees: { label: 'Burpees', camera: 'A side view shows the trainer demo.', demoOnly: true },
   plank: { label: 'Plank', camera: 'Side view. Keep one shoulder, hip and ankle visible.', demoOnly: false, mode: 'hold' },
-  shoulderStretch: { label: 'Shoulder stretch', camera: 'Front view. Keep both shoulders and one wrist visible.', demoOnly: false, mode: 'hold' }
+  shoulderStretch: { label: 'Shoulder stretch', camera: 'Front view. Keep both shoulders and one wrist visible.', demoOnly: false, mode: 'hold' },
+  hamstringStretch: { label: 'Hamstring stretch', camera: 'Side view. Keep one hip, knee, ankle and wrist visible.', demoOnly: false, mode: 'hold' }
 };
 
 export function createExerciseCounter(name) {
@@ -225,38 +230,47 @@ function createHoldCounter(name) {
   return {
     reset() { seconds = 0; lastNow = null; },
     update(world, now, image = world) {
-      const indices = name === 'plank' ? [11, 23, 27]
-        : [11, 12, 15, 16];
-      const missing = indices.some((index) => {
+      const visible = (indices) => indices.every((index) => {
         const joint = world?.[index];
         const point = image?.[index];
-        return !joint || ![joint.x, joint.y, joint.z].every(Number.isFinite) || !point
-          || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 1
-          || point.y < 0 || point.y > 1 || (point.visibility ?? joint.visibility ?? 1) < 0.5;
+        return joint && [joint.x, joint.y, joint.z].every(Number.isFinite) && point
+          && Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= 1
+          && point.y >= 0 && point.y <= 1 && (point.visibility ?? joint.visibility ?? 1) >= 0.5;
       });
+      const missing = name === 'plank' ? !visible([11, 23, 27])
+        : name === 'shoulderStretch' ? !visible([11, 12, 15, 16])
+          : !([[11, 23, 25, 27, 15], [12, 24, 26, 28, 16]].some(visible));
       if (missing) {
         lastNow = null;
-        return { count: 0, holdSeconds: seconds, feedback: name === 'plank'
-          ? 'Keep one shoulder, hip and ankle in view.' : 'Keep both shoulders and a wrist in view.' };
+        const message = name === 'plank' ? 'Keep one shoulder, hip and ankle in view.'
+          : name === 'shoulderStretch' ? 'Keep both shoulders and a wrist in view.'
+            : 'Keep one hip, knee, ankle and wrist in view.';
+        return { count: 0, holdSeconds: seconds, feedback: message };
       }
       let ready;
       let alignedAngle;
       if (name === 'plank') {
         alignedAngle = kneeAngle(world[11], world[23], world[27]);
         ready = alignedAngle >= 155;
-      } else {
+      } else if (name === 'shoulderStretch') {
         ready = [[15, 12], [16, 11]].some(([wrist, shoulder]) =>
           Math.hypot(image[wrist].x - image[shoulder].x, image[wrist].y - image[shoulder].y) < 0.18);
+      } else {
+        ready = [[11, 23, 25, 27, 15], [12, 24, 26, 28, 16]].some(([shoulder, hip, knee, ankle, wrist]) =>
+          kneeAngle(world[hip], world[knee], world[ankle]) > 150
+          && Math.hypot(image[wrist].x - image[ankle].x, image[wrist].y - image[ankle].y) < 0.23);
       }
       if (ready) {
         if (lastNow !== null) seconds += Math.min(0.3, Math.max(0, now - lastNow) / 1000);
         lastNow = now;
-        return { count: 0, holdSeconds: Math.floor(seconds), angle: Math.round(alignedAngle), feedback: name === 'plank'
-          ? 'Hold steady. Keep your shoulder, hip and ankle aligned.' : 'Hold the arm gently across your chest.' };
+        return { count: 0, holdSeconds: Math.floor(seconds), angle: Number.isFinite(alignedAngle) ? Math.round(alignedAngle) : undefined, feedback: name === 'plank'
+          ? 'Hold steady. Keep your shoulder, hip and ankle aligned.' : name === 'shoulderStretch'
+            ? 'Hold the arm gently across your chest.' : 'Hold the reach with your knee extended.' };
       }
       lastNow = null;
-      return { count: 0, holdSeconds: Math.floor(seconds), angle: alignedAngle === undefined ? undefined : Math.round(alignedAngle), feedback: name === 'plank'
-        ? 'Line up your shoulder, hip and ankle to start the hold.' : 'Bring one arm across your chest to start the hold.' };
+      return { count: 0, holdSeconds: Math.floor(seconds), angle: Number.isFinite(alignedAngle) ? Math.round(alignedAngle) : undefined, feedback: name === 'plank'
+        ? 'Line up your shoulder, hip and ankle to start the hold.' : name === 'shoulderStretch'
+          ? 'Bring one arm across your chest to start the hold.' : 'Reach toward your ankle with your knee extended.' };
     }
   };
 }

@@ -23,6 +23,7 @@
 - Added Burpees with a trainer demo and an on-screen demo-only notice because its floor transitions are not reliably countable. Build and 22 tests passed.
 - Added Plank with a trainer demo, webcam alignment hold timer and side-view guidance. Build and 23 tests passed.
 - Added Shoulder stretch with a trainer demo, arm-across-chest hold timer and front-view guidance. Build and 24 tests passed.
+- Added Hamstring stretch with a trainer demo, extended-knee reach timer and side-view guidance. Build and 25 tests passed.
 
 ## Untested
 - Visual squat form and foot placement on the trainer.
@@ -37,7 +38,7 @@
 - Check live Lunges detection and demo pose.
 - Check live Crunches detection and demo pose.
 - Check live Push-ups detection and demo pose.
-- Check live Plank and Shoulder stretch hold timing and demo poses.
-- Add Hamstring stretch.
+- Check live hold timing and trainer demos for Plank, Shoulder stretch and Hamstring stretch.
+- All requested exercises are implemented; do a full browser and device review.
 
 No backend or database is included. Nothing is pushed.
