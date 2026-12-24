@@ -149,6 +149,8 @@ export function createTrainer(scene, container) {
           ? [0, 0, 0, 0, 0, 0, 0, -150, -150, -5, -5]
           : demoName === 'jumpingJacks'
             ? [THREE.MathUtils.degToRad(-45), THREE.MathUtils.degToRad(45), 0, 0, 0, 0, 0, -150, -150, -5, -5]
+          : demoName === 'lunges'
+            ? [THREE.MathUtils.degToRad(-45), THREE.MathUtils.degToRad(15), THREE.MathUtils.degToRad(85), THREE.MathUtils.degToRad(25), 0, 0, THREE.MathUtils.degToRad(10), 0, 0, 0, 0]
           : [thigh, thigh, calf, calf, foot, foot, THREE.MathUtils.degToRad(20) * amount, 0, 0, 0, 0];
       const angles = anglesByName.map((value) => value * (demoName === 'squat' ? 1 : amount));
       for (let i = 0; i < poseBones.length; i++) {

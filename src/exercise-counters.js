@@ -32,6 +32,17 @@ const DEFINITIONS = {
   },
   jumpingJacks: {
     position: 'Front view. Keep both wrists, shoulders and ankles in frame.'
+  },
+  lunges: {
+    sides: [
+      { name: 'left', indices: [23, 25, 27], parts: ['hip', 'knee', 'ankle'] },
+      { name: 'right', indices: [24, 26, 28], parts: ['hip', 'knee', 'ankle'] }
+    ],
+    start: 150,
+    low: 100,
+    return: 150,
+    minimumMs: 400,
+    position: 'Side view. Keep one hip, knee and ankle visible.'
   }
 };
 
@@ -39,7 +50,8 @@ export const EXERCISE_INFO = {
   squat: { label: 'Squats', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
   bicepCurls: { label: 'Bicep curls', camera: 'Front view. Keep one shoulder, elbow and wrist visible.', demoOnly: false },
   shoulderPress: { label: 'Shoulder press', camera: 'Front view. Keep one hip, shoulder, elbow and wrist visible.', demoOnly: false },
-  jumpingJacks: { label: 'Jumping jacks', camera: 'Front view. Keep both wrists, shoulders and ankles in frame.', demoOnly: false }
+  jumpingJacks: { label: 'Jumping jacks', camera: 'Front view. Keep both wrists, shoulders and ankles in frame.', demoOnly: false },
+  lunges: { label: 'Lunges', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false }
 };
 
 export function createExerciseCounter(name) {

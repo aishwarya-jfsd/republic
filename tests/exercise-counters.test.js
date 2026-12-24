@@ -81,3 +81,26 @@ test('jumping jacks count an open and closed position', () => {
   assert.equal(state.count, 1);
   assert.equal(EXERCISE_INFO.jumpingJacks.demoOnly, false);
 });
+
+test('lunges count a full bend and return using one visible leg', () => {
+  const counter = createExerciseCounter('lunges');
+  const legPose = (angle) => {
+    const radians = angle * Math.PI / 180;
+    const world = [];
+    world[23] = { x: 0, y: 1, z: 0, visibility: 1 };
+    world[25] = { x: 0, y: 0, z: 0, visibility: 1 };
+    world[27] = { x: Math.sin(radians), y: Math.cos(radians), z: 0, visibility: 1 };
+    const image = [];
+    for (const index of [23, 25, 27]) image[index] = { x: 0.5, y: 0.5, visibility: 1 };
+    return { world, image };
+  };
+  let now = 1000;
+  let state;
+  for (const angle of [165, 165, 125, 90, 90, 90, 125, 165, 165]) {
+    for (let i = 0; i < 4; i++) {
+      const pose = legPose(angle);
+      state = counter.update(pose.world, now += 100, pose.image);
+    }
+  }
+  assert.equal(state.count, 1);
+});
