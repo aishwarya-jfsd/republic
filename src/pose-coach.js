@@ -20,6 +20,7 @@ export function createPoseCoach(container, reps, trainer) {
           <option value="crunches">Crunches</option>
           <option value="pushUps">Push-ups</option>
           <option value="burpees">Burpees</option>
+          <option value="plank">Plank</option>
         </select>
       </label>
       <p class="exercise-camera"></p>
@@ -56,6 +57,7 @@ export function createPoseCoach(container, reps, trainer) {
   const start = panel.querySelector('.pose-start');
   const reset = panel.querySelector('.pose-reset');
   const count = panel.querySelector('.pose-count strong');
+  const countLabel = panel.querySelector('.pose-count span');
   const feedback = panel.querySelector('.pose-feedback');
   const selector = panel.querySelector('.exercise-picker select');
   const cameraGuide = panel.querySelector('.exercise-camera');
@@ -103,6 +105,7 @@ export function createPoseCoach(container, reps, trainer) {
           const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
           if (state.count > lastReps) reps.add(state.count - lastReps);
           lastReps = state.count;
+          if (EXERCISE_INFO[exercise].mode === 'hold') count.textContent = String(state.holdSeconds);
           if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
         }
       } catch (error) {
@@ -178,6 +181,8 @@ export function createPoseCoach(container, reps, trainer) {
     if (info.demoOnly && running) stop();
     reps.reset();
     lastReps = 0;
+    countLabel.textContent = info.mode === 'hold' ? 'HOLD SEC' : 'REPS';
+    count.textContent = '0';
     cameraGuide.textContent = info.camera;
     exerciseNote.hidden = !info.demoOnly;
     exerciseNote.textContent = info.demoOnly ? 'Trainer demo only. Webcam rep counting is not reliable for this movement.' : '';

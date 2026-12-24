@@ -155,3 +155,17 @@ test('burpees are clearly marked trainer demo only', () => {
   assert.equal(EXERCISE_INFO.burpees.demoOnly, true);
   assert.equal(createExerciseCounter('burpees'), null);
 });
+
+test('plank accumulates hold seconds while shoulder, hip and ankle align', () => {
+  const counter = createExerciseCounter('plank');
+  const world = [];
+  world[11] = { x: 0, y: 1, z: 0, visibility: 1 };
+  world[23] = { x: 0, y: 0, z: 0, visibility: 1 };
+  world[27] = { x: 0, y: -1, z: 0, visibility: 1 };
+  const image = [];
+  for (const index of [11, 23, 27]) image[index] = { x: 0.5, y: 0.5, visibility: 1 };
+  let state;
+  for (let now = 1000; now <= 3000; now += 200) state = counter.update(world, now, image);
+  assert.ok(state.holdSeconds >= 1);
+  assert.match(state.feedback, /Hold steady/);
+});

@@ -135,11 +135,13 @@ export function createTrainer(scene, container) {
       if (!poseBones.length) return;
       poseBones.forEach((bone, i) => savedRotations[i].copy(bone.quaternion));
       if (demoWeight === 0) {
+        normalized.rotation.z = 0;
         normalized.position.y = baseY;
         normalized.position.z = 0;
         return;
       }
       const amount = demoWeight * (1 - Math.cos(demoTime * Math.PI * 2 / 3.2)) / 2;
+      normalized.rotation.z = demoName === 'plank' ? Math.PI / 2 * demoWeight : 0;
       const thigh = THREE.MathUtils.degToRad(-65) * amount;
       const calf = THREE.MathUtils.degToRad(105) * amount;
       const foot = THREE.MathUtils.degToRad(-40) * amount;
@@ -173,6 +175,7 @@ export function createTrainer(scene, container) {
       }
       // Lower and shift the hips to keep the feet near the floor.
       normalized.position.y = baseY - (demoName === 'squat' ? 0.45 * (1 - Math.cos(thigh)) + 0.43 * (1 - Math.cos(thigh + calf)) : 0);
+      if (demoName === 'plank') normalized.position.y = 0.08;
       normalized.position.z = demoName === 'squat' ? -0.45 * Math.sin(-thigh) + 0.43 * Math.sin(thigh + calf) : 0;
     },
     setDemo(name, label = name) {
