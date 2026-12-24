@@ -104,3 +104,8 @@ test('lunges count a full bend and return using one visible leg', () => {
   }
   assert.equal(state.count, 1);
 });
+
+test('calf raises are clearly marked trainer demo only', () => {
+  assert.equal(EXERCISE_INFO.calfRaises.demoOnly, true);
+  assert.equal(createExerciseCounter('calfRaises'), null);
+});

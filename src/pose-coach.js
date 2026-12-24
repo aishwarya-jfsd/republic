@@ -15,6 +15,7 @@ export function createPoseCoach(container, reps, trainer) {
           <option value="shoulderPress">Shoulder press</option>
           <option value="jumpingJacks">Jumping jacks</option>
           <option value="lunges">Lunges</option>
+          <option value="calfRaises">Calf raises</option>
         </select>
       </label>
       <p class="exercise-camera"></p>
@@ -80,7 +81,7 @@ export function createPoseCoach(container, reps, trainer) {
     start.textContent = 'Enable webcam';
     start.disabled = false;
     feedback.textContent = 'Camera is off.';
-    counter.reset();
+    counter?.reset();
     lastVideoTime = -1;
     lastInference = 0;
     lastReps = 0;
@@ -94,10 +95,12 @@ export function createPoseCoach(container, reps, trainer) {
       try {
         const result = landmarker.detectForVideo(video, now);
         if (!showVideo.checked) view.draw(result.landmarks[0], video.videoWidth, video.videoHeight);
-        const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
-        if (state.count > lastReps) reps.add(state.count - lastReps);
-        lastReps = state.count;
-        if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
+        if (counter) {
+          const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
+          if (state.count > lastReps) reps.add(state.count - lastReps);
+          lastReps = state.count;
+          if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback;
+        }
       } catch (error) {
         stop();
         feedback.textContent = 'Pose detection failed. Please try again.';
@@ -168,6 +171,7 @@ export function createPoseCoach(container, reps, trainer) {
     exercise = selector.value;
     const info = EXERCISE_INFO[exercise];
     counter = createExerciseCounter(exercise);
+    if (info.demoOnly && running) stop();
     reps.reset();
     lastReps = 0;
     cameraGuide.textContent = info.camera;
@@ -175,7 +179,8 @@ export function createPoseCoach(container, reps, trainer) {
     exerciseNote.textContent = info.demoOnly ? 'Trainer demo only. Webcam rep counting is not reliable for this movement.' : '';
     feedback.textContent = 'Ready for ' + info.label.toLowerCase() + '.';
     trainer?.setDemo(exercise, info.label.toLowerCase());
-    if (!running) start.textContent = 'Enable webcam';
+    start.disabled = info.demoOnly;
+    if (!running) start.textContent = info.demoOnly ? 'Demo only' : 'Enable webcam';
   }
   selector.addEventListener('change', selectExercise);
   selectExercise();
@@ -185,7 +190,7 @@ export function createPoseCoach(container, reps, trainer) {
   reps.subscribe((value, reset) => {
     count.textContent = String(value);
     if (reset) {
-      counter.reset?.();
+      counter?.reset?.();
       lastReps = 0;
     }
   });

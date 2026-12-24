@@ -43,6 +43,9 @@ const DEFINITIONS = {
     return: 150,
     minimumMs: 400,
     position: 'Side view. Keep one hip, knee and ankle visible.'
+  },
+  calfRaises: {
+    position: 'Trainer demo only.'
   }
 };
 
@@ -51,10 +54,12 @@ export const EXERCISE_INFO = {
   bicepCurls: { label: 'Bicep curls', camera: 'Front view. Keep one shoulder, elbow and wrist visible.', demoOnly: false },
   shoulderPress: { label: 'Shoulder press', camera: 'Front view. Keep one hip, shoulder, elbow and wrist visible.', demoOnly: false },
   jumpingJacks: { label: 'Jumping jacks', camera: 'Front view. Keep both wrists, shoulders and ankles in frame.', demoOnly: false },
-  lunges: { label: 'Lunges', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false }
+  lunges: { label: 'Lunges', camera: 'Side view. Keep one hip, knee and ankle visible.', demoOnly: false },
+  calfRaises: { label: 'Calf raises', camera: 'A side view shows the trainer demo.', demoOnly: true }
 };
 
 export function createExerciseCounter(name) {
+  if (EXERCISE_INFO[name]?.demoOnly) return null;
   if (name === 'squat') {
     const squat = createSquatCounter();
     return {
