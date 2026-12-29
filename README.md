@@ -30,6 +30,10 @@ npm test
 npm run build
 ```
 
+## GitHub Pages
+
+The production build uses the `/republic/` base path. GitHub Actions builds, tests and deploys the site to Pages when changes reach `main`. In the repository, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+
 ## Webcam testing status
 
 I tested Squat and Bicep curl rep counting with a live webcam. All other exercises remain untested. The webcam preview defaults to gold skeleton lines on black; video is only shown if you enable it. The app does not save or upload webcam frames. MediaPipe may send usage and performance metrics to Google as described in its [privacy notice](https://developers.google.com/edge/mediapipe/solutions/tasks#mediapipe_tasks_privacy_notice).
