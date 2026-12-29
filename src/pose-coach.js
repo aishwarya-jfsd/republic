@@ -101,7 +101,7 @@ export function createPoseCoach(container, reps, trainer) {
       lastInference = now;
       try {
         const result = landmarker.detectForVideo(video, now);
-        if (!showVideo.checked) view.draw(result.landmarks[0], video.videoWidth, video.videoHeight);
+        if (!showVideo.checked) view.draw(result.landmarks[0], video.videoWidth, video.videoHeight, now);
         if (counter) {
           const state = counter.update(result.worldLandmarks[0], now, result.landmarks[0] ?? null);
           if (state.count > lastReps) reps.add(state.count - lastReps);

@@ -17,9 +17,53 @@ export function skeletonSegments(landmarks) {
   );
 }
 
+function lowPass(previous, value, cutoff, dt) {
+  const tau = 1 / (2 * Math.PI * cutoff);
+  const alpha = 1 / (1 + tau / dt);
+  return previous + alpha * (value - previous);
+}
+
+export function createOneEuroFilter({ minCutoff = 1.4, beta = 0.025, derivativeCutoff = 1 } = {}) {
+  let previousTime = null;
+  let previousRawX;
+  let previousRawY;
+  let filteredX;
+  let filteredY;
+  let filteredDx = 0;
+  let filteredDy = 0;
+  return {
+    reset() {
+      previousTime = null;
+      previousRawX = previousRawY = filteredX = filteredY = undefined;
+      filteredDx = filteredDy = 0;
+    },
+    filter(point, timestamp) {
+      if (previousTime === null || timestamp <= previousTime) {
+        previousTime = timestamp;
+        previousRawX = filteredX = point.x;
+        previousRawY = filteredY = point.y;
+        return { ...point };
+      }
+      const dt = Math.min((timestamp - previousTime) / 1000, 0.1);
+      const rawDx = (point.x - previousRawX) / dt;
+      const rawDy = (point.y - previousRawY) / dt;
+      filteredDx = lowPass(filteredDx, rawDx, derivativeCutoff, dt);
+      filteredDy = lowPass(filteredDy, rawDy, derivativeCutoff, dt);
+      filteredX = lowPass(filteredX, point.x, minCutoff + beta * Math.abs(filteredDx), dt);
+      filteredY = lowPass(filteredY, point.y, minCutoff + beta * Math.abs(filteredDy), dt);
+      previousRawX = point.x;
+      previousRawY = point.y;
+      previousTime = timestamp;
+      return { ...point, x: filteredX, y: filteredY };
+    }
+  };
+}
+
 export function createSkeletonView(canvas) {
   const ctx = canvas.getContext('2d');
-  function clear() {
+  const filters = [];
+  const oneEuro = createOneEuroFilter();
+  function paintBackground() {
     ctx.fillStyle = '#050505';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -37,16 +81,32 @@ export function createSkeletonView(canvas) {
     ctx.stroke();
     ctx.restore();
   }
-  clear();
+  paintBackground();
+  function clear() {
+    filters.length = 0;
+    oneEuro.reset();
+    paintBackground();
+  }
   return {
     clear,
-    draw(landmarks, videoWidth, videoHeight) {
+    draw(landmarks, videoWidth, videoHeight, timestamp = performance.now()) {
       if (videoWidth > 0 && videoHeight > 0) {
         const height = Math.max(1, Math.round(canvas.width * videoHeight / videoWidth));
         if (canvas.height !== height) canvas.height = height;
       }
-      clear();
-      const segments = skeletonSegments(landmarks);
+      paintBackground();
+      const smoothed = landmarks?.map((point, index) => {
+        if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
+          || point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1
+          || (point.visibility ?? 1) < 0.5) {
+          filters[index]?.reset();
+          filters[index] = undefined;
+          return point;
+        }
+        filters[index] ??= createOneEuroFilter();
+        return filters[index].filter(point, timestamp);
+      });
+      const segments = skeletonSegments(smoothed);
       if (!segments.length) return;
       ctx.save();
       ctx.lineCap = 'round';
