@@ -130,6 +130,7 @@ export function createTrainer(scene, container) {
       poseBones.forEach((bone, i) => {
         if (bone) bone.quaternion.copy(savedRotations[i]);
       });
+      mixer.timeScale = demoRequested && demoName === 'bicepCurls' ? 0 : 1;
       mixer.update(pendingTime);
       pendingTime = 0;
       if (!poseBones.length) return;
@@ -146,7 +147,7 @@ export function createTrainer(scene, container) {
       const calf = THREE.MathUtils.degToRad(105) * amount;
       const foot = THREE.MathUtils.degToRad(-40) * amount;
       const anglesByName = demoName === 'bicepCurls'
-        ? [0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(8), 0, 0, THREE.MathUtils.degToRad(-120), THREE.MathUtils.degToRad(-120)]
+        ? [0, 0, 0, 0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(133), THREE.MathUtils.degToRad(133)]
         : demoName === 'shoulderPress'
           ? [0, 0, 0, 0, 0, 0, 0, THREE.MathUtils.degToRad(-150), THREE.MathUtils.degToRad(-150), 0, 0]
           : demoName === 'jumpingJacks'
@@ -172,8 +173,13 @@ export function createTrainer(scene, container) {
       const angles = anglesByName.map((value) => value * (demoName === 'squat' ? 1 : amount));
       for (let i = 0; i < poseBones.length; i++) {
         const bone = poseBones[i];
-        bone.parent.getWorldQuaternion(parentRotation).invert();
-        worldAxis.copy(xAxis).applyQuaternion(parentRotation).normalize();
+        if (demoName === 'bicepCurls' && (i === 9 || i === 10)) {
+          // The GLB's forearm hinge is the upper arm parent's local X axis.
+          worldAxis.set(1, 0, 0);
+        } else {
+          bone.parent.getWorldQuaternion(parentRotation).invert();
+          worldAxis.copy(xAxis).applyQuaternion(parentRotation).normalize();
+        }
         bend.setFromAxisAngle(worldAxis, angles[i]);
         bone.quaternion.premultiply(bend);
         bone.updateWorldMatrix(false, true);
@@ -186,7 +192,7 @@ export function createTrainer(scene, container) {
     setDemo(name, label = name) {
       demoName = name;
       demoTime = 0;
-      const comingSoon = name !== 'squat';
+      const comingSoon = name !== 'squat' && name !== 'bicepCurls';
       demoButton.disabled = comingSoon || !poseBones.length;
       if (comingSoon) demoRequested = false;
       demoButton.setAttribute('aria-pressed', String(demoRequested));
@@ -195,7 +201,7 @@ export function createTrainer(scene, container) {
     setExercise(name, label) {
       demoName = name;
       demoTime = 0;
-      const comingSoon = name !== 'squat';
+      const comingSoon = name !== 'squat' && name !== 'bicepCurls';
       if (comingSoon) demoRequested = false;
       demoButton.disabled = comingSoon || !poseBones.length;
       demoButton.setAttribute('aria-pressed', String(demoRequested));
